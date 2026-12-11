@@ -3,7 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Hoop IQ</title>
+<title>Hoop IQ – Daily Basketball Trivia</title>
+<meta name="google-site-verification" content="eJPDnAtf0hRV_hxwko-kTg7ej71BVbAnBCuGTGxHbpI" />
+<meta name="description" content="Hoop IQ is a free daily basketball trivia game. Name a player for 5 prompts in 30 seconds each – the deeper the cut, the higher the overall. Play the daily, climb the leaderboard, or go 1v1 online.">
+<meta property="og:title" content="Hoop IQ – Daily Basketball Trivia">
+<meta property="og:description" content="Name 5 players. Deeper cuts score higher. Daily challenge + live 1v1.">
 <meta name="claude:search" content="Hoop IQ, a basketball trivia game: answer five NBA prompts in 30 seconds each by typing a player's full name, and every correct player becomes a card rated 60 to 99 overall, where deeper cuts rate higher. One daily challenge with the same questions for everyone, plus unlimited 1v1 matches against a computer rival that end in a simulated game, with a win streak that unlocks better courts. Styled like an arena scoreboard over a hardwood court, similar to daily trivia games like Krillion or Wordle.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
@@ -23,11 +27,14 @@ button:disabled{opacity:.5;cursor:not-allowed}
 button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .wrap{max-width:760px;margin:0 auto;padding:clamp(16px,4vw,40px) max(4vw,14px) 60px}
 .hide{display:none!important}
+.invite{margin-top:12px;margin-right:10px}
 .me{margin-top:14px;background:transparent;color:#c9d4f2;padding:4px 0;min-height:auto;font-size:14px;text-decoration:underline}
 .namebox{position:fixed;inset:0;z-index:60;background:rgba(8,12,26,.85);display:flex;align-items:center;justify-content:center;padding:16px}
 .nbf{background:#14213d;color:#fff;border-radius:20px;padding:24px;width:min(420px,100%)}.nbf h2{margin:0;font-size:34px}.nbf p{color:#b9c3dc;margin:6px 0 14px}
 .nbf input{width:100%;font:600 18px Inter,sans-serif;padding:12px 14px;border-radius:12px;border:0;background:#f4f1ea;color:#14213d}.nbf button{width:100%;margin-top:12px}
 .nerr{min-height:22px;margin-top:8px;color:#ffb3aa;font-size:14px}
+.nbf input+input{margin-top:10px}.aclinks{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:12px}
+.aclinks button{background:none;color:#9fb6ff;padding:6px 0;min-height:auto;font-size:14px;text-decoration:underline}
 .net{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:45;background:#14213d;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;box-shadow:0 6px 18px rgba(0,0,0,.3);max-width:92vw}
 .mmb{text-align:center}.mmb h2{margin:10px 0 0;font-size:clamp(28px,6vw,40px)}.mmc{font-family:"Big Shoulders Display",sans-serif;font-size:64px;font-weight:900;color:var(--red);min-height:70px}
 .ball{width:70px;height:70px;margin:6px auto 0;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff9a4d,#d9611c 60%,#a5420c);box-shadow:inset 0 0 0 3px rgba(0,0,0,.25);animation:bounce .7s ease-in infinite alternate}
@@ -40,8 +47,12 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
 <body>
 <div class="gw hide" id="gw"><div class="ring"></div><div class="ring"></div><div class="ring"></div><div class="gwo">99</div><div class="gwt">GAME<br>WINNER</div><div class="gwn" id="gwN"></div><div class="gws">The deepest answer on the whole list</div></div>
 <button class="snd" id="snd" aria-pressed="true">Sound on</button>
-<div class="namebox hide" id="nameBox"><form class="nbf" id="nameForm"><h2>Pick a username</h2><p>This is how you show up on the daily leaderboard and in 1v1. No real names.</p>
-<input id="nameInp" maxlength="16" placeholder="e.g. DeepCutKing" autocomplete="off" aria-label="Username"><div class="nerr" id="nameErr"></div><button class="go" type="submit">Let's hoop</button></form></div>
+<div class="namebox hide" id="nameBox"><form class="nbf" id="nameForm" autocomplete="on">
+<h2 id="acTitle">Pick a username</h2><p id="acSub"></p>
+<input id="nameInp" name="username" maxlength="16" placeholder="Username" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Username">
+<input id="passInp" name="password" type="password" maxlength="72" placeholder="Password" autocomplete="current-password" aria-label="Password">
+<div class="nerr" id="nameErr"></div><button class="go" type="submit" id="acGo">Let's hoop</button>
+<div class="aclinks" id="acLinks"></div></form></div>
 <div class="net hide" id="netNote"></div>
 <div class="wrap">
 
@@ -75,6 +86,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
     </div>
     <div class="stats" id="homeStats"></div>
     <button class="me" id="meName">Connecting…</button>
+    <button class="alt invite" id="invite">Invite friends</button><span class="copied" id="invCopied"></span>
   </div>
   <div class="how">
     <h2>How it works</h2>
@@ -217,6 +229,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
 .lu .li{display:flex;gap:8px;align-items:center;font-size:14px;padding:2px 0}
 .lu .li b{font-family:"Big Shoulders Display",sans-serif;font-size:17px;width:30px;text-align:center;border-radius:6px;flex:none}
 .banner{font-family:"Big Shoulders Display",sans-serif;font-size:clamp(44px,11vw,72px);font-weight:900;line-height:1;margin:14px 0 0}
+.skip{margin-top:12px;min-height:38px;padding:6px 14px;font-size:14px}
 .win{color:#7ee2a0}.loss{color:#ff8a7d}
 </style>
 <section id="vsres" class="hide">
@@ -226,6 +239,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
       <div class="sb"><div class="tm">YOU · <span id="youOvr"></span> OVR</div><div class="sc"><span id="sYou">0</span>–<span id="sOpp">0</span></div><div class="tm"><span id="oppTag">RIVAL</span> · <span id="oppOvr"></span> OVR</div><div class="ql" id="qLabel">TIP-OFF</div></div>
       <div class="pbp" id="pbp"></div>
     </div>
+    <button class="alt skip hide" id="skipSim">Skip to final</button>
     <div class="banner hide" id="banner"></div>
     <p class="today" id="recLine"></p>
     <div class="lineups"><div class="lu"><h3>Your lineup</h3><div id="luYou"></div></div><div class="lu"><h3 id="oppLu">Rival lineup</h3><div id="luOpp"></div></div></div>
@@ -371,6 +385,7 @@ function submit(why){
   game.locked=true;clearInterval(timer);
   const pick={qi:game.qs[game.i],pid:pos<0?null:pid,typed:'',pos,ovr:pos<0?40:ovrAt(pos,q.a.length)};
   game.picks.push(pick);
+  if(game.online&&sb)sb.rpc('match_progress',{p_id:game.match.id,p_done:game.picks.length}).then(()=>{},()=>{});
   $('inp').disabled=true;$('lock').disabled=true;$('flash').textContent='';
   game.i++;
   reveal(pick,()=>{game.locked=false;game.i<5?countdown():(game.mode==='daily'?finishDaily():finishVs())});
@@ -479,17 +494,18 @@ function runSim({mine,opp,won,fin,oppName,lvl,streak,done,forfeit}){
   if(forfeit){$('sYou').textContent=fin[0];$('sOpp').textContent=fin[1];$('qLabel').textContent='FORFEIT';$('pbp').textContent=won?oppName+' never finished. You win by forfeit.':'You didn\'t finish in time. Loss by forfeit.';setTimeout(done,600);return}
   const pick=P=>{const real=P.filter(p=>p.pid!=null);if(!real.length)return'A walk-on';const tot=real.reduce((s,p)=>s+p.ovr-55,0);let x=Math.random()*tot;for(const p of real){x-=p.ovr-55;if(x<=0)return B.players[p.pid][0]+' ('+p.ovr+')'}return B.players[real[0].pid][0]};
   const plays=['drains a three','gets to the rim','hits a fadeaway','throws it down','knocks down the mid-range jumper','scores in the post','finishes the and-one','hits a floater'];
-  const steps=[];for(let qtr=1;qtr<=4;qtr++){for(let k=1;k<=3;k++){const f=(qtr-1)/4+k/12;const s=[Math.round(fin[0]*f*(0.92+Math.random()*0.16)),Math.round(fin[1]*f*(0.92+Math.random()*0.16))];if(qtr===4&&k===3){s[0]=fin[0];s[1]=fin[1]}
-    const side=k===3&&qtr===4?(won?0:1):(Math.random()<0.5?0:1);steps.push({q:qtr,s,line:(side?oppName+': ':'You: ')+pick(side?opp:mine)+' '+plays[Math.floor(Math.random()*plays.length)]+(qtr===4&&k===3&&gap<=3?' for the game-winner! 🔥':'')})}}
-  let i=0,prev=[0,0];const run=()=>{if(i>=steps.length){done();return}const st=steps[i++];st.s=[Math.max(prev[0],st.s[0]),Math.max(prev[1],st.s[1])];prev=st.s;
+  const steps=[];for(let qtr=1;qtr<=4;qtr++){for(let k=1;k<=2;k++){const f=(qtr-1)/4+k/8;const s=[Math.round(fin[0]*f*(0.92+Math.random()*0.16)),Math.round(fin[1]*f*(0.92+Math.random()*0.16))];if(qtr===4&&k===2){s[0]=fin[0];s[1]=fin[1]}
+    const side=k===2&&qtr===4?(won?0:1):(Math.random()<0.5?0:1);steps.push({q:qtr,s,line:(side?oppName+': ':'You: ')+pick(side?opp:mine)+' '+plays[Math.floor(Math.random()*plays.length)]+(qtr===4&&k===2&&gap<=3?' for the game-winner! 🔥':'')})}}
+  let i=0,prev=[0,0],fast=false;$('skipSim').classList.remove('hide');$('skipSim').onclick=()=>{fast=true};
+  const run=()=>{if(i>=steps.length){$('skipSim').classList.add('hide');done();return}const st=steps[i++];st.s=[Math.max(prev[0],st.s[0]),Math.max(prev[1],st.s[1])];prev=st.s;
     $('sYou').textContent=st.s[0];$('sOpp').textContent=st.s[1];$('qLabel').textContent=st.q===4&&i===steps.length?'FINAL':'Q'+st.q;
-    const div=document.createElement('div');div.textContent='Q'+st.q+' · '+st.line;$('pbp').prepend(div);SFX.swish();setTimeout(run,matchMedia('(prefers-reduced-motion:reduce)').matches?50:750)};
-  setTimeout(run,400);
+    const div=document.createElement('div');div.textContent='Q'+st.q+' · '+st.line;$('pbp').prepend(div);if(!fast)SFX.swish();setTimeout(run,fast||matchMedia('(prefers-reduced-motion:reduce)').matches?30:450)};
+  setTimeout(run,250);
 }
 async function endVs(won){
   const before=myRec().streak;
   if(game.online){await refreshMe()}
-  else if(online){try{const {data,error}=await sb.rpc('record_cpu',{p_won:won});if(error)throw error;me=data}catch(e){netErr(e)}}
+  else if(online){try{const {data,error}=await sb.rpc('record_cpu',{p_won:won});if(error)throw error;me={...me,...data}}catch(e){netErr(e)}}
   else{const r=rec();if(won){r.w++;r.streak++;r.best=Math.max(r.best,r.streak)}else{r.l++;r.streak=0}store.set('rec',r)}
   const r=myRec(),nl=courtIdx(r.streak),up=won&&COURTS.some(([m])=>m===r.streak)&&r.streak>before;
   $('banner').className='banner '+(won?'win':'loss');won?SFX.win():SFX.lose();$('banner').textContent=won?'YOU WIN':'YOU LOSE';
@@ -525,17 +541,22 @@ async function beginOnline(m){
   const wait=Math.max(0,Math.min(5000,new Date(m.start_at)-Date.now()));await sleep(wait+300);
   game={mode:'vs',online:true,match:m,oppName,qs:pickQs(rng('match-'+m.seed)),picks:[],i:0};
   $('modeTag').textContent='1v1 vs '+oppName;show('game');countdown();
+  const ping=()=>{if(game&&game.online&&game.match===m)sb.rpc('match_progress',{p_id:m.id,p_done:game.picks.length}).then(()=>{},()=>{})};
+  ping();clearInterval(window.__hb);window.__hb=setInterval(()=>{if(!game||game.match!==m||game.picks.length>=5){clearInterval(window.__hb);return}ping()},8000);
 }
 async function finishOnline(){
   const m0=game.match,mine=game.picks;
   show('mmsec');$('mmMsg').textContent='Waiting for '+game.oppName+' to finish…';$('mmCount').textContent='';
   let m;try{const r=await sb.rpc('submit_match',{p_id:m0.id,p_picks:mine.map(p=>p.pid??-1),p_ovrs:mine.map(p=>p.ovr)});if(r.error)throw r.error;m=r.data}catch(e){netErr(e);return show('home')}
-  const deadline=new Date(m.start_at).getTime()+4*60*1000+3000;
+  let n=0;
   while(m.status==='active'){
-    const left=Math.ceil((deadline-Date.now())/1000);$('mmCount').textContent=left>0?'':'';
-    if(Date.now()>deadline){try{const r=await sb.rpc('claim_forfeit',{p_id:m.id});if(r.data)m=r.data}catch(e){}if(m.status==='active')await sleep(3000)}
-    else await sleep(2000);
-    if(m.status==='active')try{m=await getMatch(m.id)}catch(e){}
+    const p1=m.p1===uid,prog=p1?m.p2_prog:m.p1_prog;
+    $('mmCount').textContent=prog!=null?prog+'/5':'';
+    $('mmMsg').textContent=game.oppName+' is on question '+Math.min(5,(prog||0)+1)+' of 5…';
+    if(n%4===3){try{const r=await sb.rpc('claim_forfeit',{p_id:m.id});if(r.data)m=r.data}catch(e){}}
+    if(m.status!=='active')break;
+    await sleep(1000);n++;
+    try{m=await getMatch(m.id)}catch(e){}
   }
   const p1=m.p1===uid,op=(p1?m.p2_picks:m.p1_picks)||[],oo=(p1?m.p2_ovrs:m.p1_ovrs)||[];
   const opp=[0,1,2,3,4].map(k=>({pid:op[k]>=0?op[k]:null,ovr:oo[k]||40}));
@@ -546,7 +567,12 @@ async function finishOnline(){
 
 /* ---------- accounts ---------- */
 function netErr(e){console.warn(e);$('netNote').textContent='Connection problem: '+(e&&e.message?e.message:'try again');$('netNote').classList.remove('hide');setTimeout(()=>$('netNote').classList.add('hide'),5000)}
-async function refreshMe(){if(!online)return;try{const {data}=await sb.from('profiles').select('*').eq('id',uid).maybeSingle();if(data)me=data}catch(e){}}
+async function refreshMe(){if(!online)return;try{const {data,error}=await sb.rpc('my_profile');if(!error){me=data||null;if(me)uid=me.id}}catch(e){}}
+async function loadMyDaily(){
+  if(!online||!me)return;
+  try{const {data}=await sb.from('daily_plays').select('*').eq('user_id',me.id).eq('day',today()).maybeSingle();
+    if(data)myDaily={date:today(),qs:B?dailyQs():null,p:data.picks,o:data.ovrs,avg:+data.avg,typed:[]};else if(myDaily&&myDaily.date===today())myDaily=null;}catch(e){}
+}
 async function bootOnline(){
   try{
     if(!window.supabase)throw new Error('offline');
@@ -555,19 +581,61 @@ async function bootOnline(){
     if(!session){const r=await sb.auth.signInAnonymously();if(r.error)throw r.error;session=r.data.session}
     uid=session.user.id;online=true;
     await refreshMe();
-    if(!me)askName();
-    try{const {data}=await sb.from('daily_plays').select('*').eq('user_id',uid).eq('day',today()).maybeSingle();
-      if(data)myDaily={date:today(),qs:B?dailyQs():null,p:data.picks,o:data.ovrs,avg:+data.avg,typed:[]};else if(myDaily&&myDaily.date===today())myDaily=null;}catch(e){}
+    if(!me)acOpen('new');
+    await loadMyDaily();
   }catch(e){online=false;console.warn('Playing offline:',e);$('netNote').textContent='Playing offline: your scores stay on this device.';$('netNote').classList.remove('hide')}
   homeRender();
 }
-function askName(){$('nameBox').classList.remove('hide');$('nameInp').focus()}
-$('nameForm').addEventListener('submit',async e=>{e.preventDefault();const n=$('nameInp').value.trim();
-  if(!/^[A-Za-z0-9_]{3,16}$/.test(n)){$('nameErr').textContent='Use 3–16 letters, numbers or _ (no spaces).';return}
-  $('nameErr').textContent='Saving…';const {data,error}=await sb.rpc('set_username',{p_name:n});
-  if(error){$('nameErr').textContent=/taken/i.test(error.message)?'That username is taken. Try another.':'Couldn\'t save: '+error.message;return}
-  me=data;$('nameBox').classList.add('hide');$('nameErr').textContent='';homeRender()});
-$('meName').addEventListener('click',()=>{if(online){$('nameInp').value=me?me.username:'';askName()}});
+/* account box: new player · log in · save password · manage */
+let acMode='new';
+function acOpen(mode){
+  acMode=mode;const name=$('nameInp'),pass=$('passInp'),L=[];
+  name.classList.toggle('hide',mode==='pw');pass.classList.toggle('hide',mode==='new'||mode==='manage');
+  pass.value='';$('nameErr').textContent='';
+  pass.autocomplete=mode==='pw'?'new-password':'current-password';
+  if(mode==='new'){$('acTitle').textContent='Pick a username';$('acSub').textContent='This is how you show up on the daily leaderboard and in 1v1. No real names.';$('acGo').textContent='Let\'s hoop';name.value='';L.push(['Already have an account? Log in','login'])}
+  if(mode==='login'){$('acTitle').textContent='Log in';$('acSub').textContent='Use the username and password you saved on your other device.';$('acGo').textContent='Log in';name.value='';L.push(['New here? Pick a username','new'])}
+  if(mode==='pw'){$('acTitle').textContent=me&&me.has_password?'Change your password':'Save your account';$('acSub').textContent='Add a password so you can log in on any phone or computer and keep your record, streak and dailies.';$('acGo').textContent='Save password';L.push(['Not now','close'])}
+  if(mode==='manage'){$('acTitle').textContent=me?me.username:'Your account';$('acSub').textContent=me&&me.has_password?'Your account is saved. Log in with this username and password on any device.':'Your account is only on this device right now. Save a password so you don\'t lose it.';
+    $('acGo').textContent='Change username';name.value=me?me.username:'';
+    L.push([me&&me.has_password?'Change password':'Save a password','pw'],['Log in to a different account','login'],['Log out','logout'],['Close','close'])}
+  $('acLinks').innerHTML=L.map(([t,a])=>`<button type="button" data-a="${a}">${esc(t)}</button>`).join('');
+  $('nameBox').classList.remove('hide');(mode==='pw'?pass:name).focus();
+}
+function acClose(){if(online&&!me)return acOpen('new');$('nameBox').classList.add('hide')}
+$('acLinks').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;
+  if(a==='close')return acClose();
+  if(a==='logout'){$('nameErr').textContent='Logging out…';try{await sb.rpc('logout');await sb.auth.signOut()}catch(x){}store.set('daily2',null);location.reload();return}
+  acOpen(a)});
+$('nameForm').addEventListener('submit',async e=>{e.preventDefault();const n=$('nameInp').value.trim(),pw=$('passInp').value,err=$('nameErr');
+  if(!online){err.textContent='You\'re offline. Refresh and try again.';return}
+  if(acMode==='new'||acMode==='manage'){
+    if(!/^[A-Za-z0-9_]{3,16}$/.test(n)){err.textContent='Use 3–16 letters, numbers or _ (no spaces).';return}
+    err.textContent='Saving…';const {data,error}=await sb.rpc('set_username',{p_name:n});
+    if(error){err.textContent=/taken/i.test(error.message)?'That username is taken. Try another, or log in if it\'s yours.':/not allowed/i.test(error.message)?'That username isn\'t allowed. Keep it clean and try another.':'Couldn\'t save: '+error.message;return}
+    const isNew=acMode==='new';await refreshMe();homeRender();
+    if(isNew&&!(me&&me.has_password))return acOpen('pw');
+    return acClose();
+  }
+  if(acMode==='pw'){
+    if(pw.length<4){err.textContent='Use at least 4 characters.';return}
+    err.textContent='Saving…';const {data,error}=await sb.rpc('set_password',{p_password:pw});
+    if(error||!data||!data.ok){err.textContent=(data&&data.error)||('Couldn\'t save: '+(error&&error.message));return}
+    await refreshMe();homeRender();err.textContent='';
+    $('acTitle').textContent='Saved! ✅';$('acSub').textContent='On a new phone or computer, tap "Log in" and use '+(me?me.username:'your username')+' and this password.';
+    $('passInp').classList.add('hide');$('acGo').textContent='Done';acMode='done';$('acLinks').innerHTML='';return;
+  }
+  if(acMode==='login'){
+    if(!n||!pw){err.textContent='Type your username and password.';return}
+    err.textContent='Logging in…';const {data,error}=await sb.rpc('login',{p_username:n,p_password:pw});
+    if(error||!data||!data.ok){err.textContent=(data&&data.error)||('Couldn\'t log in: '+(error&&error.message));return}
+    myDaily=null;store.set('daily2',null);await refreshMe();await loadMyDaily();homeRender();acClose();return;
+  }
+  if(acMode==='done')return acClose();
+});
+$('nameBox').addEventListener('click',e=>{if(e.target.id==='nameBox')acClose()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('nameBox').classList.contains('hide'))acClose()});
+$('meName').addEventListener('click',()=>{if(online)acOpen(me?'manage':'new')});
 
 /* ---------- home ---------- */
 function homeRender(){
@@ -575,15 +643,18 @@ function homeRender(){
   $('dailyBtn').disabled=false;$('dailyBtn').textContent=done?'See today\'s results':'Play today\'s 5';
   $('dailyNote').textContent=done?'You\'ve played today (avg '+myDaily.avg.toFixed(1)+' OVR). New questions at midnight ET.':'Same 5 questions for everyone. One try per day.';
   $('vsBtn').disabled=false;$('vsBtn').textContent='Find a match';
-  $('meName').textContent=online?(me?'Playing as '+me.username+' · change':'Pick a username'):'Offline';
+  $('meName').textContent=online?(me?'Playing as '+me.username+(me.has_password?' · account':' · save your account'):'Pick a username or log in'):'Offline';
   $('vsNote').textContent=online?'Play a real person online. If nobody\'s around, you get the CPU rival. Unlimited.':'Draft against a computer rival, then watch the game. Unlimited.';
   $('homeStats').innerHTML=`<span><b>${r.w}–${r.l}</b>1v1 record</span><span><b>${r.streak}</b>win streak</span><span><b>${r.best}</b>best streak</span><span><b>${esc(COURTS[courtIdx(r.streak)][1])}</b></span>`;
 }
 $('inp').addEventListener('input',()=>{if($('flash').textContent.startsWith('✏️'))$('flash').textContent=''});
 $('form').addEventListener('submit',e=>{e.preventDefault();if($('inp').value.trim())submit('lock')});
 $('lock').addEventListener('click',()=>{if($('inp').value.trim())submit('lock');else $('inp').focus()});
-$('dailyBtn').addEventListener('click',async()=>{if(online&&!me)return askName();if(myDaily&&myDaily.date===today()){if(!myDaily.qs)myDaily.qs=dailyQs();await loadToday();renderDaily()}else start('daily')});
+$('dailyBtn').addEventListener('click',async()=>{if(online&&!me)return acOpen('new');if(myDaily&&myDaily.date===today()){if(!myDaily.qs)myDaily.qs=dailyQs();await loadToday();renderDaily()}else start('daily')});
 $('vsBtn').addEventListener('click',findMatch);$('toVs').addEventListener('click',findMatch);$('rematch').addEventListener('click',findMatch);$('mmCancel').addEventListener('click',cancelFind);
+$('invite').addEventListener('click',async()=>{const url=location.origin+location.pathname,text='Think you have ball knowledge? Play Hoop IQ – name 5 players, deeper cuts score higher. Daily + 1v1:';
+  try{if(navigator.share){await navigator.share({title:'Hoop IQ',text,url});return}await navigator.clipboard.writeText(text+' '+url);$('invCopied').textContent='Link copied! Paste it to your friends.'}
+  catch(e){if(e&&e.name==='AbortError')return;$('invCopied').textContent=url}setTimeout(()=>$('invCopied').textContent='',3000)});
 $('homeBtn').addEventListener('click',()=>show('home'));$('homeBtn2').addEventListener('click',()=>show('home'));
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(game.share);$('copied').textContent='Copied!'}catch(e){$('copied').textContent='Couldn\'t copy'}setTimeout(()=>$('copied').textContent='',2000)});
 
