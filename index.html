@@ -25,6 +25,18 @@ h1,h2,.disp{font-family:"Big Shoulders Display",Impact,sans-serif;letter-spacing
 button{font:600 16px Inter,system-ui,sans-serif;min-height:44px;border-radius:12px;border:0;padding:10px 18px;cursor:pointer}
 button:disabled{opacity:.5;cursor:not-allowed}
 button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+:root[data-sport=nfl]{--board:light-dark(#1c3a24,#11261a);--red:#b4652e;--blue:#2f7d3a;--panel:light-dark(#f6efe2,#1c140c);--muted:light-dark(#5f4a32,#c9b394)}
+:root[data-sport=nfl] body{background:repeating-linear-gradient(0deg,light-dark(#4f9a55,#1d3b22) 0 64px,light-dark(#468f4c,#19331d) 64px 128px)}
+:root[data-sport=nfl] .board{box-shadow:0 18px 0 -8px rgba(0,0,0,.25),inset 0 0 0 3px #6b4423}
+:root[data-sport=nfl] .mode,:root[data-sport=nfl] .tabs{background:#244a2e}
+:root[data-sport=nfl] .alt,:root[data-sport=nfl] .tabs button[aria-selected=true],:root[data-sport=nfl] .cat{background:#6b4423;color:#fff}
+:root[data-sport=nfl] .go{background:linear-gradient(180deg,#a8612d,#8a4b20);box-shadow:inset 0 0 0 2px rgba(255,255,255,.18)}
+:root[data-sport=nfl] .bar{background:#244a2e}:root[data-sport=nfl] .bar i{background:linear-gradient(90deg,#8a4b20,#d9a066)}
+:root[data-sport=nfl] .sub,:root[data-sport=nfl] .stats,:root[data-sport=nfl] .top,:root[data-sport=nfl] .mode p,:root[data-sport=nfl] .res h2{color:#cfe0c8}
+:root[data-sport=nfl] .board h1 span,:root[data-sport=nfl] .clock{color:#e0a56a}
+:root[data-sport=nfl] .snd{background:#6b4423}
+:root[data-sport=nfl] .ball{background:radial-gradient(ellipse at 35% 35%,#c0773c,#8a4b20 60%,#5e3313);border-radius:50%/62%;width:86px;box-shadow:inset 0 0 0 3px rgba(0,0,0,.2)}
+:root[data-sport=nfl] .cd,:root[data-sport=nfl] .rv{background:#11261a}
 .wrap{max-width:760px;margin:0 auto;padding:clamp(16px,4vw,40px) max(4vw,14px) 60px}
 .hide{display:none!important}
 .invite{margin-top:12px;margin-right:10px}
@@ -60,6 +72,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
 .board{background:var(--board);color:#f4f1ea;border-radius:22px;padding:clamp(18px,4vw,30px);box-shadow:0 18px 0 -8px rgba(0,0,0,.25),inset 0 0 0 3px #2b3b63;position:relative}
 .board h1{margin:0;font-size:clamp(40px,9vw,64px);line-height:.95;font-weight:900}
 .board h1 span{color:var(--red)}
+.tabs{display:flex;gap:6px;margin-bottom:14px;background:#0c1630;padding:4px;border-radius:14px;width:max-content;max-width:100%}
+.tabs button{background:none;color:#b9c3dc;min-height:40px;padding:8px 14px}.tabs button[aria-selected=true]{background:#2b3b63;color:#fff}
 .sub{color:#b9c3dc;margin:10px 0 0;max-width:54ch}
 .modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:22px}
 .mode{background:#1d2c50;border-radius:16px;padding:16px}
@@ -78,8 +92,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
 </style>
 <section id="home">
   <div class="board">
-    <h1>Hoop <span>IQ</span></h1>
-    <p class="sub">Five NBA prompts, 30 seconds each. Type a player's full name. Every correct answer becomes a player card, and the deeper the cut, the higher the overall.</p>
+    <div class="tabs" role="tablist"><button role="tab" data-s="nba" id="tabNba">🏀 Basketball</button><button role="tab" data-s="nfl" id="tabNfl">🏈 Football</button></div>
+    <h1 id="brand">Hoop <span>IQ</span></h1>
+    <p class="sub" id="brandSub">Five NBA prompts, 30 seconds each. Type a player's full name. Every correct answer becomes a player card, and the deeper the cut, the higher the overall.</p>
     <div class="modes">
       <div class="mode"><h2>Daily Solo</h2><p id="dailyNote">Same 5 questions for everyone. One try per day.</p><button class="go" id="dailyBtn" disabled>Loading…</button></div>
       <div class="mode"><h2>1v1</h2><p id="vsNote">Draft against a computer rival, then watch the game. Unlimited.</p><button class="go" id="vsBtn" disabled>Loading…</button></div>
@@ -91,9 +106,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
   <div class="how">
     <h2>How it works</h2>
     <ol>
-      <li>Every question has a big list of correct answers from all of NBA history, through this season.</li>
+      <li id="howLeague">Every question has a big list of correct answers from all of NBA history, through this season.</li>
       <li>Answers are ranked from most famous to least known. Only the most obvious names are 60–65, most good answers land around 66–75, deep cuts climb into the 90s, and only the single deepest answer is a 99.</li>
-      <li>Type the full name. Former names and common name forms count too (Ron Artest, Enes Kanter, Penny Hardaway, Steph Curry), but nicknames like "The King" don't. If you're one or two letters off, it autocorrects the name for you, and you press Enter again to lock it in. "John" won't become John Wall.</li>
+      <li>Type the full name. Former names and common name forms count too (<span id="howNames">Ron Artest, Enes Kanter, Penny Hardaway, Steph Curry</span>), but nicknames like "The King" don't. If you're one or two letters off, it autocorrects the name for you, and you press Enter again to lock it in. "John" won't become John Wall.</li>
       <li>Wrong answer? Keep guessing until the clock runs out. Only running out of time gives you a 40 OVR walk-on.</li>
     </ol>
     <div class="tiers"><span class="t-b">60–69 Common</span><span class="t-s">70–79 Solid</span><span class="t-g">80–89 Deep cut</span><span class="t-d">90–95 Ball knowledge</span><span class="t-x">96–98 Legendary</span><span class="t-z">99 Game winner</span></div>
@@ -216,7 +231,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
 .court::after{content:"";position:absolute;left:50%;top:50%;width:120px;height:120px;border:3px solid rgba(255,255,255,.35);border-radius:50%;transform:translate(-50%,-50%)}
 .court::before{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:3px solid rgba(255,255,255,.35)}
 .c0{background:repeating-linear-gradient(0deg,#6f6a63 0 18px,#77716a 18px 20px)}.c1{background:#2f6b4f}.c2{background:linear-gradient(90deg,#c58b4c,#d9a463)}
-.c3{background:linear-gradient(90deg,#7a2430,#b03a48)}.c4{background:linear-gradient(90deg,#1b2b6b,#2453d6)}.c5{background:linear-gradient(120deg,#2a0f4d,#6a2bd6,#0f4d4a)}
+.c3{background:linear-gradient(90deg,#7a2430,#b03a48)}
+.court.fb{background:repeating-linear-gradient(90deg,#2f7d3a 0 10%,#368a42 10% 20%)}.court.fb::after{border-radius:0;width:4px;height:100%;top:0;border:0;background:rgba(255,255,255,.45)}
+.court.fb.c4{background:repeating-linear-gradient(90deg,#24693a 0 10%,#2b7a44 10% 20%)}.court.fb.c5{background:repeating-linear-gradient(90deg,#3b2a6b 0 10%,#45317d 10% 20%)}.c4{background:linear-gradient(90deg,#1b2b6b,#2453d6)}.c5{background:linear-gradient(120deg,#2a0f4d,#6a2bd6,#0f4d4a)}
 .sb{position:relative;z-index:1;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;background:rgba(10,14,30,.82);border-radius:14px;padding:12px}
 .sb .tm{font-weight:700;font-size:14px;color:#c9d4f2}.sb .tm:last-child{text-align:right}
 .sb .sc{font-family:"Big Shoulders Display",sans-serif;font-size:clamp(40px,11vw,64px);font-weight:900;line-height:1;text-align:center;white-space:nowrap}
@@ -276,8 +293,22 @@ summary em{font-style:normal;font-weight:600;color:var(--muted);font-size:14px;w
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const SECS=30, EPOCH=Date.UTC(2026,11,8);
-const COURTS=[[0,'Driveway hoop'],[3,'Park blacktop'],[5,'High school gym'],[10,'College arena'],[20,'Pro arena'],[50,'Legendary court']];
+const SECS=30;
+const SPORTS={
+  nba:{name:'Hoop IQ',a:'Hoop',b:'IQ',emoji:'🏀',bank:'bank.json',epoch:Date.UTC(2026,11,8),league:'NBA',dkey:'daily2',
+    sub:'Five NBA prompts, 30 seconds each. Type a player\'s full name. Every correct answer becomes a player card, and the deeper the cut, the higher the overall.',
+    venues:[[0,'Driveway hoop'],[3,'Park blacktop'],[5,'High school gym'],[10,'College arena'],[20,'Pro arena'],[50,'Legendary court']],
+    names:'Ron Artest, Enes Kanter, Penny Hardaway, Steph Curry',
+    title:'Hoop IQ – Daily Basketball Trivia'},
+  nfl:{name:'Gridiron IQ',a:'Gridiron',b:'IQ',emoji:'🏈',bank:'bank_nfl.json',epoch:Date.UTC(2026,11,14),league:'NFL',dkey:'daily_nfl',
+    sub:'Five NFL prompts, 30 seconds each. Type a player\'s full name. Every correct answer becomes a player card, and the deeper the cut, the higher the overall.',
+    venues:[[0,'Backyard'],[3,'Park field'],[5,'High school stadium'],[10,'College stadium'],[20,'Pro stadium'],[50,'Legendary dome']],
+    names:'Mike Vick, Chad Ochocinco, Pacman Jones, Matt Stafford',
+    title:'Gridiron IQ – Daily Football Trivia'}};
+let sport='nba';try{const s=localStorage.getItem('dds_sport');if(s&&JSON.parse(s)==='nfl')sport='nfl'}catch(e){}
+const SP=()=>SPORTS[sport];
+let COURTS=SP().venues;
+const BANKS={};
 // ---- online settings (Supabase). The publishable key is meant to be public. ----
 const SUPA_URL='https://dslloqmbmmlytacqmmeu.supabase.co', SUPA_KEY='sb_publishable_Kt3DuUWM7jluKNxUq1yXKA_VzeLUe0Y';
 let B=null, game=null, timer=null, sb=null, uid=null, me=null, online=false, todayStats=null, myDaily=null;
@@ -290,7 +321,7 @@ const TL={'t-w':'Shot clock violation','t-b':'Common pick','t-s':'Solid pull','t
 const CURVE=[[0,60],[.04,66],[.35,76],[.75,90],[1,99]];
 const ovrAt=(i,L)=>{if(L<2||i===L-1)return 99;const f=i/(L-1);for(let k=0;k<CURVE.length-1;k++){const[x0,y0]=CURVE[k],[x1,y1]=CURVE[k+1];if(f<x1)return Math.min(98,Math.floor(y0+(y1-y0)*(f-x0)/(x1-x0)))}return 98};
 const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
-const dayNum=()=>Math.round((Date.parse(today()+'T00:00:00Z')-EPOCH)/864e5);
+const dayNum=()=>Math.round((Date.parse(today()+'T00:00:00Z')-SP().epoch)/864e5);
 function rng(seed){let h=1779033703^seed.length;for(let i=0;i<seed.length;i++){h=Math.imul(h^seed.charCodeAt(i),3432918353);h=h<<13|h>>>19}return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)/4294967296}}
 function shuffle(n,r){const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 
@@ -317,7 +348,9 @@ function resolve(text,q){
     if(B.aliases)for(const k in B.aliases)test(k,B.aliases[k]);
   }
   if(!hits.length)return null;
-  return hits.find(h=>q.a.includes(h))??hits[0];
+  // same name, several players: give the player the deepest valid one
+  let best=null,bp=-1;for(const x of hits){const p=q.a.indexOf(x);if(p>bp){bp=p;best=x}}
+  return best??hits[0];
 }
 const isExact=t=>{const n=norm(t);return B.norm.includes(n)||!!(B.aliases&&B.aliases[n])};
 
@@ -420,15 +453,15 @@ function gameWinner(p,done){
 async function finishDaily(){
   const P=game.picks,d=today();
   myDaily={date:d,qs:game.qs,p:P.map(p=>p.pid??-1),o:P.map(p=>p.ovr),avg:Math.round(P.reduce((s,p)=>s+p.ovr,0)/5*10)/10,typed:P.map(p=>p.typed)};
-  if(online){try{const {data,error}=await sb.rpc('submit_daily',{p_day:d,p_picks:myDaily.p,p_ovrs:myDaily.o});if(error)throw error;
+  if(online){try{const {data,error}=await sb.rpc('submit_daily',{p_day:d,p_picks:myDaily.p,p_ovrs:myDaily.o,p_sport:sport});if(error)throw error;
     if(data&&data.picks&&data.picks.join()!==myDaily.p.join()){myDaily={date:d,qs:game.qs,p:data.picks,o:data.ovrs,avg:+data.avg,typed:[]}} }catch(e){netErr(e)}}
-  store.set('daily2',myDaily);
+  store.set(SP().dkey,myDaily);
   await loadToday();
   renderDaily();
 }
 async function loadToday(){
   todayStats=null;if(!online)return;
-  try{const {data,error}=await sb.rpc('daily_stats',{p_day:today()});if(error)throw error;todayStats=data}catch(e){todayStats=null}
+  try{const {data,error}=await sb.rpc('daily_stats',{p_day:today(),p_sport:sport});if(error)throw error;todayStats=data}catch(e){todayStats=null}
 }
 function renderDaily(){
   const m=myDaily,P=m.p.map((pid,k)=>({qi:m.qs[k],pid:pid<0?null:pid,ovr:m.o[k],typed:(m.typed||[])[k]||'',pos:pid<0?-1:B.questions[m.qs[k]].a.indexOf(pid)}));
@@ -450,7 +483,7 @@ function renderDaily(){
     else sub='#'+(B.questions[p.qi].a.length-p.pos)+' deepest of '+B.questions[p.qi].a.length+' answers';
     return `<div class="card ${tier(p.ovr)}"><div class="o">${p.ovr}</div><div class="n">${esc(name)}</div><div class="p">${esc(sub)}</div></div>`}).join('');
   renderMissed(T);
-  game.share=`Hoop IQ 🏀 ${m.date}\nAvg OVR ${m.avg.toFixed(1)}\n`+P.map(p=>({'t-w':'⬛','t-b':'⬜','t-s':'🟩','t-g':'🟦','t-d':'🟪','t-x':'🟨','t-z':'💥'})[tier(p.ovr)]).join('');
+  game.share=`${SP().name} ${SP().emoji} ${m.date}\nAvg OVR ${m.avg.toFixed(1)}\n`+P.map(p=>({'t-w':'⬛','t-b':'⬜','t-s':'🟩','t-g':'🟦','t-d':'🟪','t-x':'🟨','t-z':'💥'})[tier(p.ovr)]).join('');
   show('results','missed');homeRender();
 }
 
@@ -480,12 +513,13 @@ function finishVs(){
   const r=myRec(),lvl=courtIdx(r.streak),mine=game.picks,opp=rivalPicks(lvl);
   const a=mine.reduce((s,p)=>s+p.ovr,0)/5,b=opp.reduce((s,p)=>s+p.ovr,0)/5;
   const won=Math.random()<1/(1+Math.pow(10,(b-a)/9));
-  const W=100+Math.floor(Math.random()*22),gap=1+Math.floor(Math.random()*(6+Math.abs(a-b)*0.9));
-  runSim({mine,opp,won,fin:won?[W,W-gap]:[W-gap,W],oppName:'CPU Rival',lvl,streak:r.streak,done:()=>endVs(won)});
+  const W=sport==='nfl'?17+Math.floor(Math.random()*22):100+Math.floor(Math.random()*22),gap=sport==='nfl'?1+Math.floor(Math.random()*(10+Math.abs(a-b)*0.8)):1+Math.floor(Math.random()*(6+Math.abs(a-b)*0.9));
+  const g2=Math.min(gap,W-3);
+  runSim({mine,opp,won,fin:won?[W,W-g2]:[W-g2,W],oppName:'CPU Rival',lvl,streak:r.streak,done:()=>endVs(won)});
 }
 function runSim({mine,opp,won,fin,oppName,lvl,streak,done,forfeit}){
   const a=mine.reduce((s,p)=>s+p.ovr,0)/5,b=opp.reduce((s,p)=>s+p.ovr,0)/5,gap=Math.abs(fin[0]-fin[1]);
-  $('court').className='court c'+lvl;$('courtName').textContent=COURTS[lvl][1]+(streak?' · '+streak+'-game win streak':'');
+  $('court').className='court c'+lvl+(sport==='nfl'?' fb':'');$('courtName').textContent=COURTS[lvl][1]+(streak?' · '+streak+'-game win streak':'');
   $('youOvr').textContent=a.toFixed(1);$('oppOvr').textContent=b.toFixed(1);$('oppTag').textContent=oppName.toUpperCase();$('oppLu').textContent=oppName+'\'s lineup';
   lineup($('luYou'),mine);lineup($('luOpp'),opp);
   $('sYou').textContent=0;$('sOpp').textContent=0;$('pbp').innerHTML='';$('banner').classList.add('hide');$('recLine').textContent='';$('rematch').disabled=true;
@@ -493,9 +527,25 @@ function runSim({mine,opp,won,fin,oppName,lvl,streak,done,forfeit}){
   renderMissed(null);show('vsres','missed');
   if(forfeit){$('sYou').textContent=fin[0];$('sOpp').textContent=fin[1];$('qLabel').textContent='FORFEIT';$('pbp').textContent=won?oppName+' never finished. You win by forfeit.':'You didn\'t finish in time. Loss by forfeit.';setTimeout(done,600);return}
   const pick=P=>{const real=P.filter(p=>p.pid!=null);if(!real.length)return'A walk-on';const tot=real.reduce((s,p)=>s+p.ovr-55,0);let x=Math.random()*tot;for(const p of real){x-=p.ovr-55;if(x<=0)return B.players[p.pid][0]+' ('+p.ovr+')'}return B.players[real[0].pid][0]};
-  const plays=['drains a three','gets to the rim','hits a fadeaway','throws it down','knocks down the mid-range jumper','scores in the post','finishes the and-one','hits a floater'];
-  const steps=[];for(let qtr=1;qtr<=4;qtr++){for(let k=1;k<=2;k++){const f=(qtr-1)/4+k/8;const s=[Math.round(fin[0]*f*(0.92+Math.random()*0.16)),Math.round(fin[1]*f*(0.92+Math.random()*0.16))];if(qtr===4&&k===2){s[0]=fin[0];s[1]=fin[1]}
-    const side=k===2&&qtr===4?(won?0:1):(Math.random()<0.5?0:1);steps.push({q:qtr,s,line:(side?oppName+': ':'You: ')+pick(side?opp:mine)+' '+plays[Math.floor(Math.random()*plays.length)]+(qtr===4&&k===2&&gap<=3?' for the game-winner! 🔥':'')})}}
+  const rnd=a=>a[Math.floor(Math.random()*a.length)];
+  const steps=[];
+  if(sport==='nfl'){
+    // break each final score into touchdowns and field goals, then spread them over 4 quarters
+    const parts=n=>{if(n<=0)return[];for(const extra of [[],[6],[8],[6,6],[2],[2,2]]){const r=n-extra.reduce((s,v)=>s+v,0);if(r<0)continue;for(let a=Math.floor(r/7);a>=0;a--){if((r-7*a)%3===0)return[...extra,...Array(a).fill(7),...Array((r-7*a)/3).fill(3)]}}return[n]};
+    const ev=[...parts(fin[0]).map(v=>({side:0,v})),...parts(fin[1]).map(v=>({side:1,v}))].map(e=>({...e,t:Math.random()}));
+    ev.sort((a,b)=>a.t-b.t);
+    const last=ev.length-1;if(last>=0&&ev[last].side!==(won?0:1)){const k=ev.map(e=>e.side).lastIndexOf(won?0:1);if(k>=0){const tmp=ev[k];ev.splice(k,1);ev.push(tmp)}}
+    const td=[['throws a {n}-yard touchdown pass',5,60],['punches it in from {n} yards out',1,4],['takes it {n} yards to the house',20,80],['hauls in a {n}-yard touchdown',5,50],['breaks free for a {n}-yard TD',10,70]];
+    const fg=['sets up a {n}-yard field goal','drives into field goal range','keeps the drive alive for three'];
+    let s=[0,0];ev.forEach((e,k)=>{s=[...s];s[e.side]+=e.v;const q=Math.min(4,1+Math.floor(k/Math.max(1,ev.length)*4));
+      const T=rnd(td),yd=T[1]+Math.floor(Math.random()*(T[2]-T[1]+1)),verb=e.v>=6?T[0].replace('{n}-yard',yd+'-yard').replace('{n} yards',yd===1?'1 yard':yd+' yards')+(e.v===8?' and converts the 2-pointer':''):e.v===3?rnd(fg).replace('{n}',String(25+Math.floor(Math.random()*30))):'gets a safety!';
+      steps.push({q,s:[...s],line:(e.side?oppName+': ':'You: ')+pick(e.side?opp:mine)+' '+verb+(k===last&&gap<=7?' to win it! 🔥':'')})});
+    if(!steps.length)steps.push({q:4,s:[...fin],line:'Defense wins this one.'});
+  }else{
+    const plays=['drains a three','gets to the rim','hits a fadeaway','throws it down','knocks down the mid-range jumper','scores in the post','finishes the and-one','hits a floater'];
+    for(let qtr=1;qtr<=4;qtr++){for(let k=1;k<=2;k++){const f=(qtr-1)/4+k/8;const s=[Math.round(fin[0]*f*(0.92+Math.random()*0.16)),Math.round(fin[1]*f*(0.92+Math.random()*0.16))];if(qtr===4&&k===2){s[0]=fin[0];s[1]=fin[1]}
+      const side=k===2&&qtr===4?(won?0:1):(Math.random()<0.5?0:1);steps.push({q:qtr,s,line:(side?oppName+': ':'You: ')+pick(side?opp:mine)+' '+rnd(plays)+(qtr===4&&k===2&&gap<=3?' for the game-winner! 🔥':'')})}}
+  }
   let i=0,prev=[0,0],fast=false;$('skipSim').classList.remove('hide');$('skipSim').onclick=()=>{fast=true};
   const run=()=>{if(i>=steps.length){$('skipSim').classList.add('hide');done();return}const st=steps[i++];st.s=[Math.max(prev[0],st.s[0]),Math.max(prev[1],st.s[1])];prev=st.s;
     $('sYou').textContent=st.s[0];$('sOpp').textContent=st.s[1];$('qLabel').textContent=st.q===4&&i===steps.length?'FINAL':'Q'+st.q;
@@ -509,7 +559,7 @@ async function endVs(won){
   else{const r=rec();if(won){r.w++;r.streak++;r.best=Math.max(r.best,r.streak)}else{r.l++;r.streak=0}store.set('rec',r)}
   const r=myRec(),nl=courtIdx(r.streak),up=won&&COURTS.some(([m])=>m===r.streak)&&r.streak>before;
   $('banner').className='banner '+(won?'win':'loss');won?SFX.win():SFX.lose();$('banner').textContent=won?'YOU WIN':'YOU LOSE';
-  $('recLine').textContent='Record '+r.w+'–'+r.l+' · Win streak '+r.streak+' · Best '+r.best+(up?' · 🏟️ New court unlocked: '+COURTS[nl][1]+'!':won?'':' · Back to the '+COURTS[0][1].toLowerCase()+'.');
+  $('recLine').textContent='Record '+r.w+'–'+r.l+' · Win streak '+r.streak+' · Best '+r.best+(up?(sport==='nfl'?' · 🏟️ New field unlocked: ':' · 🏟️ New court unlocked: ')+COURTS[nl][1]+'!':won?'':' · Back to the '+COURTS[0][1].toLowerCase()+'.');
   $('rematch').disabled=false;homeRender();
 }
 
@@ -521,7 +571,7 @@ async function findMatch(){
   if(!online||!me)return start('vs');
   const token={};mm=token;show('mmsec');$('mmMsg').textContent='Looking for an opponent…';$('mmCount').textContent='20';
   try{
-    let {data:m,error}=await sb.rpc('find_match');if(error)throw error;mmId=m.id;
+    let {data:m,error}=await sb.rpc('find_match',{p_sport:sport});if(error)throw error;mmId=m.id;
     const t0=Date.now();
     while(mm===token&&m.status==='waiting'){
       const left=Math.max(0,20-Math.floor((Date.now()-t0)/1000));$('mmCount').textContent=left;
@@ -570,7 +620,7 @@ function netErr(e){console.warn(e);$('netNote').textContent='Connection problem:
 async function refreshMe(){if(!online)return;try{const {data,error}=await sb.rpc('my_profile');if(!error){me=data||null;if(me)uid=me.id}}catch(e){}}
 async function loadMyDaily(){
   if(!online||!me)return;
-  try{const {data}=await sb.from('daily_plays').select('*').eq('user_id',me.id).eq('day',today()).maybeSingle();
+  try{const {data}=await sb.from('daily_plays').select('*').eq('user_id',me.id).eq('day',today()).eq('sport',sport).maybeSingle();
     if(data)myDaily={date:today(),qs:B?dailyQs():null,p:data.picks,o:data.ovrs,avg:+data.avg,typed:[]};else if(myDaily&&myDaily.date===today())myDaily=null;}catch(e){}
 }
 async function bootOnline(){
@@ -605,7 +655,7 @@ function acOpen(mode){
 function acClose(){if(online&&!me)return acOpen('new');$('nameBox').classList.add('hide')}
 $('acLinks').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;
   if(a==='close')return acClose();
-  if(a==='logout'){$('nameErr').textContent='Logging out…';try{await sb.rpc('logout');await sb.auth.signOut()}catch(x){}store.set('daily2',null);location.reload();return}
+  if(a==='logout'){$('nameErr').textContent='Logging out…';try{await sb.rpc('logout');await sb.auth.signOut()}catch(x){}store.set('daily2',null);store.set('daily_nfl',null);location.reload();return}
   acOpen(a)});
 $('nameForm').addEventListener('submit',async e=>{e.preventDefault();const n=$('nameInp').value.trim(),pw=$('passInp').value,err=$('nameErr');
   if(!online){err.textContent='You\'re offline. Refresh and try again.';return}
@@ -629,7 +679,7 @@ $('nameForm').addEventListener('submit',async e=>{e.preventDefault();const n=$('
     if(!n||!pw){err.textContent='Type your username and password.';return}
     err.textContent='Logging in…';const {data,error}=await sb.rpc('login',{p_username:n,p_password:pw});
     if(error||!data||!data.ok){err.textContent=(data&&data.error)||('Couldn\'t log in: '+(error&&error.message));return}
-    myDaily=null;store.set('daily2',null);await refreshMe();await loadMyDaily();homeRender();acClose();return;
+    myDaily=null;store.set('daily2',null);store.set('daily_nfl',null);await refreshMe();await loadMyDaily();homeRender();acClose();return;
   }
   if(acMode==='done')return acClose();
 });
@@ -652,17 +702,28 @@ $('form').addEventListener('submit',e=>{e.preventDefault();if($('inp').value.tri
 $('lock').addEventListener('click',()=>{if($('inp').value.trim())submit('lock');else $('inp').focus()});
 $('dailyBtn').addEventListener('click',async()=>{if(online&&!me)return acOpen('new');if(myDaily&&myDaily.date===today()){if(!myDaily.qs)myDaily.qs=dailyQs();await loadToday();renderDaily()}else start('daily')});
 $('vsBtn').addEventListener('click',findMatch);$('toVs').addEventListener('click',findMatch);$('rematch').addEventListener('click',findMatch);$('mmCancel').addEventListener('click',cancelFind);
-$('invite').addEventListener('click',async()=>{const url=location.origin+location.pathname,text='Think you have ball knowledge? Play Hoop IQ – name 5 players, deeper cuts score higher. Daily + 1v1:';
-  try{if(navigator.share){await navigator.share({title:'Hoop IQ',text,url});return}await navigator.clipboard.writeText(text+' '+url);$('invCopied').textContent='Link copied! Paste it to your friends.'}
+$('invite').addEventListener('click',async()=>{const url=location.origin+location.pathname,text='Think you have ball knowledge? Play '+SP().name+' – name 5 '+SP().league+' players, deeper cuts score higher. Daily + 1v1:';
+  try{if(navigator.share){await navigator.share({title:SP().name,text,url});return}await navigator.clipboard.writeText(text+' '+url);$('invCopied').textContent='Link copied! Paste it to your friends.'}
   catch(e){if(e&&e.name==='AbortError')return;$('invCopied').textContent=url}setTimeout(()=>$('invCopied').textContent='',3000)});
 $('homeBtn').addEventListener('click',()=>show('home'));$('homeBtn2').addEventListener('click',()=>show('home'));
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(game.share);$('copied').textContent='Copied!'}catch(e){$('copied').textContent='Couldn\'t copy'}setTimeout(()=>$('copied').textContent='',2000)});
 
 const sndUI=()=>{$('snd').textContent=SFX.on?'Sound on':'Sound off';$('snd').setAttribute('aria-pressed',SFX.on)};sndUI();
 $('snd').addEventListener('click',()=>{SFX.toggle();sndUI();SFX.blip()});
-const loc=store.get('daily2',null);if(loc&&loc.date===today()&&Array.isArray(loc.p))myDaily=loc;
+function loadLocalDaily(){const loc=store.get(SP().dkey,null);myDaily=(loc&&loc.date===today()&&Array.isArray(loc.p))?loc:null}
+loadLocalDaily();
 window.addEventListener('pagehide',()=>{if(mm&&sb){mm=null}});
-fetch('bank.json').then(r=>r.json()).then(d=>{B=d;if(myDaily&&!myDaily.qs)myDaily.qs=dailyQs();homeRender()}).catch(()=>{$('dailyBtn').textContent='Couldn\'t load — refresh'});
+async function loadBank(s){if(BANKS[s])return BANKS[s];const r=await fetch(SPORTS[s].bank);if(!r.ok)throw new Error('bank');BANKS[s]=await r.json();return BANKS[s]}
+function paintSport(){const S=SP();document.documentElement.dataset.sport=sport;COURTS=S.venues;document.title=S.title;$('brand').innerHTML=esc(S.a)+' <span>'+esc(S.b)+'</span>';$('brandSub').textContent=S.sub;
+  $('howLeague').textContent='Every question has a big list of correct answers from all of '+S.league+' history'+(sport==='nfl'?', through this season (season stat questions cover 1999 to now).':', through this season.');$('howNames').textContent=S.names;
+  $('tabNba').setAttribute('aria-selected',sport==='nba');$('tabNfl').setAttribute('aria-selected',sport==='nfl')}
+async function setSport(s){if(game&&game.i<5&&!$('game').classList.contains('hide'))return;if(s===sport&&B)return;if(mm)cancelFind();sport=s;store.set('sport',s);paintSport();show('home');
+  B=null;$('dailyBtn').disabled=true;$('vsBtn').disabled=true;$('dailyBtn').textContent='Loading…';loadLocalDaily();
+  try{B=await loadBank(s)}catch(e){$('dailyBtn').textContent='Couldn\'t load — refresh';return}
+  if(sport!==s)return;await loadMyDaily();if(myDaily&&!myDaily.qs)myDaily.qs=dailyQs();homeRender()}
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>setSport(b.dataset.s)));
+paintSport();
+loadBank(sport).then(d=>{B=d;if(myDaily&&!myDaily.qs)myDaily.qs=dailyQs();homeRender()}).catch(()=>{$('dailyBtn').textContent='Couldn\'t load — refresh'});
 bootOnline();
 }
 </script>
