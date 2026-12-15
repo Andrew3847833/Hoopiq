@@ -117,7 +117,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
       <li>Answers are ranked from most famous to least known. Only the most obvious names are 60–65, most good answers land around 66–75, deep cuts climb into the 90s, and only the single deepest answer is a 99.</li>
       <li>Type the full name. Former names and common name forms count too (<span id="howNames">Ron Artest, Enes Kanter, Penny Hardaway, Steph Curry</span>), but nicknames like "The King" don't. If you're one or two letters off, it autocorrects the name for you, and you press Enter again to lock it in. "John" won't become John Wall.</li>
       <li>Wrong answer? Keep guessing until the clock runs out. Only running out of time gives you a 40 OVR walk-on.</li>
-      <li>1v1 is ranked. Everyone starts at 1,000 RP (rank points). Beat real players to climb from Bronze to Hall of Fame. Wins against the AI rival count for less.</li>
+      <li>1v1 is ranked. Everyone starts at 1,000 RP (rank points). Beat real players to climb from Bronze to Hall of Fame. Wins against the AI rival count for less. Basketball and football each have their own rank, record and leaderboard.</li>
     </ol>
     <div class="tiers"><span class="t-b">60–69 Common</span><span class="t-s">70–79 Solid</span><span class="t-g">80–89 Deep cut</span><span class="t-d">90–95 Ball knowledge</span><span class="t-x">96–98 Legendary</span><span class="t-z">99 Game winner</span></div>
   </div>
@@ -561,7 +561,7 @@ function renderList(d,k,f,T){
 }
 
 /* ---------- 1v1 ---------- */
-const rec=()=>store.get('rec',{w:0,l:0,streak:0,best:0});
+const recKey=()=>sport==='nfl'?'rec_nfl':'rec',rec=()=>store.get(recKey(),{w:0,l:0,streak:0,best:0});
 const courtIdx=s=>{let i=0;COURTS.forEach(([m],k)=>{if(s>=m)i=k});return i};
 function gauss(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
 function rivalPicks(level){return game.qs.map(qi=>{const q=B.questions[qi],L=q.a.length;if(Math.random()<0.12-level*0.015)return{pid:null,ovr:40};
@@ -569,7 +569,7 @@ function rivalPicks(level){return game.qs.map(qi=>{const q=B.questions[qi],L=q.a
 function lineup(el,P){el.innerHTML=P.map(p=>`<div class="li"><b class="${tier(p.ovr)}">${p.ovr}</b><span>${esc(p.pid==null?'Walk-on':B.players[p.pid][0])}</span></div>`).join('')}
 const TIERS=[[0,'Rookie','#9aa2b1'],[900,'Bronze','#d08c4f'],[1050,'Silver','#c3cad4'],[1200,'Gold','#f2c14e'],[1350,'Platinum','#5fd3c6'],[1500,'Diamond','#7fb6ff'],[1700,'All-Star','#c48bff'],[1900,'MVP','#ff6b6b'],[2100,'Hall of Fame','#ffd700']];
 function tierOf(r){let k=0;TIERS.forEach((t,i)=>{if(r>=t[0])k=i});const t=TIERS[k],n=TIERS[k+1];return{name:t[1],color:t[2],min:t[0],next:n?n[0]:null,nextName:n?n[1]:null,idx:k}}
-function myRec(){if(online&&me)return{w:me.wins,l:me.losses,streak:me.streak,best:me.best_streak,rating:me.rating??1000};const r=rec();return{...r,rating:r.rating??1000}}
+function myRec(){if(online&&me){const x=(me.sp||{})[sport]||{};return{w:x.wins||0,l:x.losses||0,streak:x.streak||0,best:x.best_streak||0,rating:x.rating??1000}}const r=rec();return{...r,rating:r.rating??1000}}
 function finishVs(){
   if(game.online)return finishOnline();
   const r=myRec(),lvl=courtIdx(r.streak),mine=game.picks,opp=rivalPicks(lvl);
@@ -617,8 +617,8 @@ function runSim({mine,opp,won,fin,oppName,lvl,streak,done,forfeit}){
 async function endVs(won){
   const b0=myRec(),before=b0.streak,rBefore=b0.rating;
   if(game.online){await refreshMe()}
-  else if(online){try{const {data,error}=await sb.rpc('record_cpu',{p_won:won});if(error)throw error;me={...me,...data}}catch(e){netErr(e)}}
-  else{const r=rec();const rt=r.rating??1000;if(won){r.w++;r.streak++;r.best=Math.max(r.best,r.streak);r.rating=rt+(rt<1300?10:rt<1600?6:rt<1900?3:1)}else{r.l++;r.streak=0;r.rating=Math.max(0,rt-8)}store.set('rec',r)}
+  else if(online){try{const {data,error}=await sb.rpc('record_cpu',{p_won:won,p_sport:sport});if(error)throw error;me={...me,sp:{...(me.sp||{}),[sport]:data}}}catch(e){netErr(e)}}
+  else{const r=rec();const rt=r.rating??1000;if(won){r.w++;r.streak++;r.best=Math.max(r.best,r.streak);r.rating=rt+(rt<1300?10:rt<1600?6:rt<1900?3:1)}else{r.l++;r.streak=0;r.rating=Math.max(0,rt-8)}store.set(recKey(),r)}
   const r=myRec(),nl=courtIdx(r.streak),up=won&&COURTS.some(([m])=>m===r.streak)&&r.streak>before;
   $('banner').className='banner '+(won?'win':'loss');won?SFX.win():SFX.lose();$('banner').textContent=won?'YOU WIN':'YOU LOSE';
   $('recLine').textContent='Record '+r.w+'–'+r.l+' · Win streak '+r.streak+' · Best '+r.best+(up?(sport==='nfl'?' · 🏟️ New field unlocked: ':' · 🏟️ New court unlocked: ')+COURTS[nl][1]+'!':won?'':' · Back to the '+COURTS[0][1].toLowerCase()+'.');
@@ -682,7 +682,7 @@ async function finishOnline(){
 
 /* ---------- accounts ---------- */
 function netErr(e){console.warn(e);$('netNote').textContent='Connection problem: '+(e&&e.message?e.message:'try again');$('netNote').classList.remove('hide');setTimeout(()=>$('netNote').classList.add('hide'),5000)}
-async function refreshMe(){if(!online)return;try{const {data,error}=await sb.rpc('my_profile');if(!error){me=data||null;if(me)uid=me.id}}catch(e){}}
+async function refreshMe(){if(!online)return;try{const {data,error}=await sb.rpc('my_profile');if(!error){me=data||null;if(me){uid=me.id;try{const r=await sb.rpc('my_sports');if(!r.error&&r.data)me.sp=r.data}catch(e){}}}}catch(e){}}
 async function loadMyDaily(){
   if(!online||!me)return;
   try{const {data}=await sb.from('daily_plays').select('*').eq('user_id',me.id).eq('day',today()).eq('sport',sport).maybeSingle();
@@ -754,7 +754,7 @@ $('meName').addEventListener('click',()=>{if(online)acOpen(me?'manage':'new')});
 
 /* ---------- home ---------- */
 let worldRank=null,booted=false;
-async function loadRank(){if(!online||!me){loadBoard();return}try{const {data}=await sb.rpc('my_rank');worldRank=data||null;homeRender()}catch(e){}loadBoard()}
+async function loadRank(){if(!online||!me){loadBoard();return}const sp=sport;try{const {data}=await sb.rpc('my_rank',{p_sport:sp});if(sport!==sp)return;worldRank=data||null;homeRender()}catch(e){}loadBoard()}
 let boardTab='rank';
 function lbRow(k,name,right,sub,extra){return `<div class="lbr${me&&name===me.username?' you':''}"><span>${k}.</span><b>${esc(name)}</b>${extra||'<em></em>'}${right}${sub?`<small>${sub}</small>`:''}</div>`}
 async function loadBoard(){
@@ -763,8 +763,8 @@ async function loadBoard(){
   const tab=boardTab,sp=sport;
   if(!$('lbHome').innerHTML)$('lbHome').innerHTML='<div class="li">Loading…</div>';
   try{
-    if(tab==='rank'){const {data,error}=await sb.rpc('top_ranked');if(error)throw error;if(boardTab!==tab)return;const L=data||[];
-      $('lbNote').textContent='Top 1v1 players by rank points (RP). Shared across basketball and football.';
+    if(tab==='rank'){const {data,error}=await sb.rpc('top_ranked',{p_sport:sp});if(error)throw error;if(boardTab!==tab||sport!==sp)return;const L=data||[];
+      $('lbNote').textContent='Top '+SP().name+' 1v1 players by rank points (RP).';
       $('lbHome').innerHTML=L.length?L.map((p,k)=>{const t=tierOf(p.rating);return lbRow(k+1,p.name,`<span>${p.rating} RP</span>`,p.w+'–'+p.l,`<em class="tierpill" style="--tc:${t.color}">${esc(t.name)}</em>`)}).join(''):'<div class="li">No ranked games yet. Be the first!</div>';
       const r=myRec();$('lbMe').textContent=me?(worldRank&&(r.w+r.l)>0?'You: #'+worldRank+' · '+r.rating+' RP':'You: play a 1v1 to get on the board'):'';
     }else{const {data,error}=await sb.rpc('daily_top',{p_day:today(),p_sport:sp});if(error)throw error;if(boardTab!==tab||sport!==sp)return;const D=data||{},L=D.top||[];
@@ -785,7 +785,7 @@ function homeRender(){
   const T=tierOf(r.rating),pct=T.next?Math.round(100*(r.rating-T.min)/(T.next-T.min)):100;
   $('rankCard').style.setProperty('--tc',T.color);
   const played=(r.w+r.l)>0;
-  $('rankCard').innerHTML=`<div class="rkb">${['🌱','🥉','🥈','🥇','💠','💎','⭐','🏆','👑'][T.idx]}</div><div class="rkt"><span class="rklab">Your 1v1 rank</span><b>${esc(T.name)}</b><div class="rkrp"><strong>${r.rating}</strong>RP</div>${online?`<span class="rkworld">${worldRank&&played?'#'+worldRank+' in the world':'Unranked: win a 1v1 to get on the board'}</span>`:''}</div>
+  $('rankCard').innerHTML=`<div class="rkb">${['🌱','🥉','🥈','🥇','💠','💎','⭐','🏆','👑'][T.idx]}</div><div class="rkt"><span class="rklab">Your ${sport==='nfl'?'football':'basketball'} 1v1 rank</span><b>${esc(T.name)}</b><div class="rkrp"><strong>${r.rating}</strong>RP</div>${online?`<span class="rkworld">${worldRank&&played?'#'+worldRank+' in the world':'Unranked: win a 1v1 to get on the board'}</span>`:''}</div>
     <div class="rkfoot"><div class="rkbar"><i style="width:${pct}%"></i></div><small><span>${T.next?(T.next-r.rating)+' RP to '+esc(T.nextName):'Top tier reached 👑'}</span><span>${r.w}–${r.l} record</span></small></div>`;
   $('homeStats').innerHTML=`<span><b>${r.w}–${r.l}</b>1v1 record</span><span><b>${r.streak}</b>win streak</span><span><b>${r.best}</b>best streak</span><span><b>${esc(COURTS[courtIdx(r.streak)][1])}</b></span>`;
 }
@@ -812,7 +812,7 @@ function paintSport(){const S=SP();document.documentElement.dataset.sport=sport;
 async function setSport(s){if(game&&game.i<5&&!$('game').classList.contains('hide'))return;if(s===sport&&B)return;if(mm)cancelFind();sport=s;store.set('sport',s);paintSport();show('home');
   B=null;$('dailyBtn').disabled=true;$('vsBtn').disabled=true;$('dailyBtn').textContent='Loading…';loadLocalDaily();
   try{B=await loadBank(s)}catch(e){$('dailyBtn').textContent='Couldn\'t load — refresh';return}
-  if(sport!==s)return;await loadMyDaily();if(myDaily&&!myDaily.qs)myDaily.qs=dailyQs();homeRender();if(boardTab==='daily'){$('lbHome').innerHTML='';loadBoard()}}
+  if(sport!==s)return;await loadMyDaily();if(myDaily&&!myDaily.qs)myDaily.qs=dailyQs();worldRank=null;homeRender();$('lbHome').innerHTML='';$('lbMe').textContent='';loadRank()}
 document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>setSport(b.dataset.s)));
 paintSport();
 loadBank(sport).then(d=>{B=d;if(myDaily&&!myDaily.qs)myDaily.qs=dailyQs();homeRender()}).catch(()=>{$('dailyBtn').textContent='Couldn\'t load — refresh'});
