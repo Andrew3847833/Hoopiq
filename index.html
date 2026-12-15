@@ -44,6 +44,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
 .namebox{position:fixed;inset:0;z-index:60;background:rgba(8,12,26,.85);display:flex;align-items:center;justify-content:center;padding:16px}
 .nbf{background:#14213d;color:#fff;border-radius:20px;padding:24px;width:min(420px,100%)}.nbf h2{margin:0;font-size:34px}.nbf p{color:#b9c3dc;margin:6px 0 14px}
 .nbf input{width:100%;font:600 18px Inter,sans-serif;padding:12px 14px;border-radius:12px;border:0;background:#f4f1ea;color:#14213d}.nbf button{width:100%;margin-top:12px}
+.lbr{display:grid;grid-template-columns:28px minmax(0,1fr) auto auto;gap:4px 10px;align-items:center;padding:7px 8px;border-radius:10px;font-size:15px}
+.lbr:nth-child(odd){background:rgba(255,255,255,.05)}.lbr.you{background:rgba(226,57,43,.3)}.lbr b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lbr em{font-style:normal;font-size:12px}.lbr small{grid-column:2/-1;color:#b9c3dc;font-size:12px;margin-top:-4px}
 .nerr{min-height:22px;margin-top:8px;color:#ffb3aa;font-size:14px}
 .nbf input+input{margin-top:10px}.aclinks{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:12px}
 .aclinks button{background:none;color:#9fb6ff;padding:6px 0;min-height:auto;font-size:14px;text-decoration:underline}
@@ -95,9 +97,14 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
     <div class="tabs" role="tablist"><button role="tab" data-s="nba" id="tabNba">🏀 Basketball</button><button role="tab" data-s="nfl" id="tabNfl">🏈 Football</button></div>
     <h1 id="brand">Hoop <span>IQ</span></h1>
     <p class="sub" id="brandSub">Five NBA prompts, 30 seconds each. Type a player's full name. Every correct answer becomes a player card, and the deeper the cut, the higher the overall.</p>
+    <div class="rankcard" id="rankCard"></div>
     <div class="modes">
       <div class="mode"><h2>Daily Solo</h2><p id="dailyNote">Same 5 questions for everyone. One try per day.</p><button class="go" id="dailyBtn" disabled>Loading…</button></div>
       <div class="mode"><h2>1v1</h2><p id="vsNote">Draft against a computer rival, then watch the game. Unlimited.</p><button class="go" id="vsBtn" disabled>Loading…</button></div>
+    </div>
+    <div class="lbpanel hide" id="lbPanel">
+      <div class="lbhead"><h2>Leaderboard</h2><div class="lbtabs"><button type="button" data-b="rank" class="on">🏆 Rank</button><button type="button" data-b="daily">📅 Today's Daily</button></div></div>
+      <p class="lbnote" id="lbNote"></p><div class="lbrows" id="lbHome"></div><p class="lbme" id="lbMe"></p>
     </div>
     <div class="stats" id="homeStats"></div>
     <button class="me" id="meName">Connecting…</button>
@@ -110,6 +117,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
       <li>Answers are ranked from most famous to least known. Only the most obvious names are 60–65, most good answers land around 66–75, deep cuts climb into the 90s, and only the single deepest answer is a 99.</li>
       <li>Type the full name. Former names and common name forms count too (<span id="howNames">Ron Artest, Enes Kanter, Penny Hardaway, Steph Curry</span>), but nicknames like "The King" don't. If you're one or two letters off, it autocorrects the name for you, and you press Enter again to lock it in. "John" won't become John Wall.</li>
       <li>Wrong answer? Keep guessing until the clock runs out. Only running out of time gives you a 40 OVR walk-on.</li>
+      <li>1v1 is ranked. Everyone starts at 1,000 RP (rank points). Beat real players to climb from Bronze to Hall of Fame. Wins against the AI rival count for less.</li>
     </ol>
     <div class="tiers"><span class="t-b">60–69 Common</span><span class="t-s">70–79 Solid</span><span class="t-g">80–89 Deep cut</span><span class="t-d">90–95 Ball knowledge</span><span class="t-x">96–98 Legendary</span><span class="t-z">99 Game winner</span></div>
   </div>
@@ -210,7 +218,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
 .lb:nth-child(odd){background:rgba(255,255,255,.05)}.lb.you{background:rgba(226,57,43,.3);font-weight:700}.lb b{font-family:"Big Shoulders Display",sans-serif;font-size:18px}
 </style>
 <section id="mmsec" class="hide">
-  <div class="board mmb"><div class="ball"></div><h2 id="mmMsg">Looking for an opponent…</h2><div class="mmc" id="mmCount">20</div>
+  <div class="board mmb"><div class="ball"></div><h2 id="mmMsg">Looking for an opponent…</h2><div class="mmc" id="mmCount">7</div>
   <div class="btns"><button class="alt" id="mmCancel">Cancel</button></div></div>
 </section>
 
@@ -247,7 +255,29 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
 .lu .li b{font-family:"Big Shoulders Display",sans-serif;font-size:17px;width:30px;text-align:center;border-radius:6px;flex:none}
 .banner{font-family:"Big Shoulders Display",sans-serif;font-size:clamp(44px,11vw,72px);font-weight:900;line-height:1;margin:14px 0 0}
 .skip{margin-top:12px;min-height:38px;padding:6px 14px;font-size:14px}
-.win{color:#7ee2a0}.loss{color:#ff8a7d}
+.win{color:#7ee2a0}
+.rpl{font-size:16px;color:#fff}.rp{font-family:"Big Shoulders Display",sans-serif;font-size:26px;font-weight:900}.rp.up{color:#7ee2a0}.rp.down{color:#ff8a7d}
+.tierpill{display:inline-block;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--tc) 28%,transparent);border:1px solid var(--tc);color:#fff;font-weight:700;font-size:14px;vertical-align:middle}
+.promo{color:#ffd54a}.demo{color:#ffb3aa}
+.rankcard{margin-top:20px;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:6px 20px;padding:22px 22px 20px;border-radius:22px;border:2px solid var(--tc);
+  background:radial-gradient(circle at 12% 20%,color-mix(in srgb,var(--tc) 38%,transparent),transparent 60%),linear-gradient(135deg,color-mix(in srgb,var(--tc) 22%,#0b1226),rgba(255,255,255,.04));
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--tc) 14%,transparent),0 14px 40px color-mix(in srgb,var(--tc) 22%,transparent)}
+.rkb{width:104px;height:104px;flex:none;border-radius:26px;display:grid;place-items:center;font-size:58px;background:color-mix(in srgb,var(--tc) 30%,#0b1226);border:3px solid var(--tc);box-shadow:inset 0 0 22px color-mix(in srgb,var(--tc) 40%,transparent)}
+.rkt{min-width:0}.rklab{display:block;color:#c9d4f2;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.rkt b{display:block;font-family:"Big Shoulders Display",sans-serif;font-size:52px;line-height:.95;color:#fff;text-shadow:0 2px 16px color-mix(in srgb,var(--tc) 60%,transparent)}
+.rkrp{font-size:16px;color:#c9d4f2;margin-top:4px}.rkrp strong{font-family:"Big Shoulders Display",sans-serif;font-size:30px;color:var(--tc);margin-right:4px}
+.rkworld{display:inline-block;margin-top:6px;padding:3px 12px;border-radius:999px;background:rgba(255,255,255,.1);font-weight:800;font-size:15px;color:#fff}
+.rkfoot{grid-column:1/-1;margin-top:10px}.rkbar{height:14px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden}.rkbar i{display:block;height:100%;background:var(--tc);border-radius:9px}
+.rkfoot small{display:flex;justify-content:space-between;color:#c9d4f2;font-size:13px;margin-top:6px}
+@media(max-width:420px){.rkb{width:84px;height:84px;font-size:46px}.rkt b{font-size:42px}}
+.lbpanel{margin-top:16px;background:rgba(255,255,255,.06);border-radius:18px;padding:16px}
+.lbhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}.lbhead h2{margin:0;font-size:26px}
+.lbtabs{display:flex;gap:4px;background:rgba(0,0,0,.25);border-radius:999px;padding:4px}
+.lbtabs button{min-height:auto;padding:7px 12px;border-radius:999px;background:transparent;color:#c9d4f2;font-size:14px}.lbtabs button.on{background:var(--red);color:#fff}
+.lbnote{color:#b9c3dc;font-size:13px;margin:8px 0}.lbrows{max-height:330px;overflow:auto}
+.lbr .avg{font-family:"Big Shoulders Display",sans-serif;font-size:20px;font-weight:900}
+.lbme{margin:10px 0 0;font-weight:700;font-size:15px}.lbme:empty{display:none}
+.lbbtn{background:transparent;color:#c9d4f2;text-decoration:underline;min-height:auto;padding:4px 0;font-size:14px}.loss{color:#ff8a7d}
 </style>
 <section id="vsres" class="hide">
   <div class="board res">
@@ -258,6 +288,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
     </div>
     <button class="alt skip hide" id="skipSim">Skip to final</button>
     <div class="banner hide" id="banner"></div>
+    <p class="today rpl" id="rpLine"></p>
     <p class="today" id="recLine"></p>
     <div class="lineups"><div class="lu"><h3>Your lineup</h3><div id="luYou"></div></div><div class="lu"><h3 id="oppLu">Rival lineup</h3><div id="luOpp"></div></div></div>
     <div class="btns"><button class="go" id="rematch" disabled>Play again</button><button class="alt" id="homeBtn2">Home</button></div>
@@ -384,8 +415,32 @@ const SFX=(()=>{let ctx=null,master=null,on=store.get('sound',true);
 addEventListener('pointerdown',SFX.unlock,{capture:true});addEventListener('keydown',SFX.unlock,{capture:true});
 
 /* ---------- playing ---------- */
+/* Daily progress is saved question by question (on the server and on this device), so closing the tab can't give a do-over */
+const progKey=()=>SP().dkey+'_prog';
+function localProg(){let L=store.get(progKey(),null);if(!L||L.date!==today())return{step:0,picks:[],ovrs:[],left:false};
+  let left=false;if(L.shown===L.step&&L.step<5){L.picks.push(-1);L.ovrs.push(40);L.step++;left=true;store.set(progKey(),L)}return{step:L.step,picks:L.picks,ovrs:L.ovrs,left}}
+function saveProg(f){const L=store.get(progKey(),null);const P=(L&&L.date===today())?L:{date:today(),shown:-1,step:0,picks:[],ovrs:[]};f(P);store.set(progKey(),P)}
+function serverStep(name,args){if(!online||!sb||!game)return;const g=game,a=Object.assign({p_day:today(),p_sport:sport},args);
+  g.chain=(g.chain||Promise.resolve()).then(async()=>{for(let t=0;t<3;t++){try{const {error}=await sb.rpc(name,a);if(!error)return}catch(e){}await new Promise(r=>setTimeout(r,700))}})}
+async function playDaily(){
+  if(online&&!me)return acOpen('new');
+  if(myDaily&&myDaily.date===today()){if(!myDaily.qs)myDaily.qs=dailyQs();await loadToday();renderDaily();return}
+  const btn=$('dailyBtn');btn.disabled=true;let st;
+  if(online){try{const {data,error}=await sb.rpc('daily_state',{p_day:today(),p_sport:sport});if(error)throw error;st=data}catch(e){netErr(e);btn.disabled=false;return}
+    if(st.done){myDaily={date:today(),qs:dailyQs(),p:st.picks,o:st.ovrs,avg:+st.avg,typed:[]};store.set(SP().dkey,myDaily);homeRender();await loadToday();renderDaily();return}
+    store.set(progKey(),{date:today(),shown:st.step-1,step:st.step,picks:st.picks,ovrs:st.ovrs});
+  }else st=localProg();
+  btn.disabled=false;
+  const qs=dailyQs();
+  game={mode:'daily',qs,i:st.step,picks:st.picks.map((pid,k)=>{const q=B.questions[qs[k]],pos=pid>=0?q.a.indexOf(pid):-1;return{qi:qs[k],pid:pid>=0?pid:null,typed:'',pos,ovr:st.ovrs[k]}}),
+    note:st.left?'⚠️ You left in the middle of a question, so it counted as a 40 walk-on. Picking up where you left off.':(st.step?'Picking up where you left off.':'')};
+  $('modeTag').textContent='Daily';
+  if(game.i>=5)return finishDaily();
+  show('game');countdown();
+}
 function start(mode){
-  game={mode,qs:mode==='daily'?dailyQs():randomQs(),picks:[],i:0};
+  if(mode==='daily')return playDaily();
+  game={mode,qs:randomQs(),picks:[],i:0};
   $('modeTag').textContent=mode==='daily'?'Daily':'1v1';
   show('game');countdown();
 }
@@ -401,6 +456,8 @@ function ask(){
   $('qn').textContent=game.i+1;$('qtext').textContent=q.q;
   $('qcat').textContent=q.c+' · '+q.a.length+' possible answers';
   $('inp').disabled=false;$('lock').disabled=false;$('inp').focus();
+  if(game.mode==='daily'){const k=game.i;saveProg(P=>{if(P.step===k)P.shown=k});serverStep('daily_show',{p_k:k})}
+  if(game.note){$('flash').textContent=game.note;game.note=''}
   const t0=Date.now();clearInterval(timer);
   let lastSec=SECS;timer=setInterval(()=>{const left=Math.max(0,SECS-(Date.now()-t0)/1000),sec=Math.ceil(left);if(sec!==lastSec){lastSec=sec;if(sec<=5&&sec>0)SFX.tick(sec<=2)}$('clock').textContent=sec;$('bar').style.width=(left/SECS*100)+'%';if(left<=0)submit('time')},100);
 }
@@ -418,6 +475,7 @@ function submit(why){
   game.locked=true;clearInterval(timer);
   const pick={qi:game.qs[game.i],pid:pos<0?null:pid,typed:'',pos,ovr:pos<0?40:ovrAt(pos,q.a.length)};
   game.picks.push(pick);
+  if(game.mode==='daily'){const k=game.i;saveProg(P=>{if(P.step===k){P.picks.push(pick.pid??-1);P.ovrs.push(pick.ovr);P.step=k+1}});serverStep('daily_answer',{p_k:k,p_pick:pick.pid??-1,p_ovr:pick.ovr})}
   if(game.online&&sb)sb.rpc('match_progress',{p_id:game.match.id,p_done:game.picks.length}).then(()=>{},()=>{});
   $('inp').disabled=true;$('lock').disabled=true;$('flash').textContent='';
   game.i++;
@@ -451,11 +509,13 @@ function gameWinner(p,done){
 
 /* ---------- daily ---------- */
 async function finishDaily(){
+  if(game.chain)await game.chain;
   const P=game.picks,d=today();
   myDaily={date:d,qs:game.qs,p:P.map(p=>p.pid??-1),o:P.map(p=>p.ovr),avg:Math.round(P.reduce((s,p)=>s+p.ovr,0)/5*10)/10,typed:P.map(p=>p.typed)};
   if(online){try{const {data,error}=await sb.rpc('submit_daily',{p_day:d,p_picks:myDaily.p,p_ovrs:myDaily.o,p_sport:sport});if(error)throw error;
     if(data&&data.picks&&data.picks.join()!==myDaily.p.join()){myDaily={date:d,qs:game.qs,p:data.picks,o:data.ovrs,avg:+data.avg,typed:[]}} }catch(e){netErr(e)}}
   store.set(SP().dkey,myDaily);
+  if(boardTab==='daily')loadBoard();
   await loadToday();
   renderDaily();
 }
@@ -507,7 +567,9 @@ function gauss(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();r
 function rivalPicks(level){return game.qs.map(qi=>{const q=B.questions[qi],L=q.a.length;if(Math.random()<0.12-level*0.015)return{pid:null,ovr:40};
   const f=Math.min(1,Math.max(0,0.28+0.08*level+0.2*gauss()));const pos=Math.round(f*(L-1));return{pid:q.a[pos],ovr:ovrAt(pos,L)}})}
 function lineup(el,P){el.innerHTML=P.map(p=>`<div class="li"><b class="${tier(p.ovr)}">${p.ovr}</b><span>${esc(p.pid==null?'Walk-on':B.players[p.pid][0])}</span></div>`).join('')}
-function myRec(){return online&&me?{w:me.wins,l:me.losses,streak:me.streak,best:me.best_streak}:rec()}
+const TIERS=[[0,'Rookie','#9aa2b1'],[900,'Bronze','#d08c4f'],[1050,'Silver','#c3cad4'],[1200,'Gold','#f2c14e'],[1350,'Platinum','#5fd3c6'],[1500,'Diamond','#7fb6ff'],[1700,'All-Star','#c48bff'],[1900,'MVP','#ff6b6b'],[2100,'Hall of Fame','#ffd700']];
+function tierOf(r){let k=0;TIERS.forEach((t,i)=>{if(r>=t[0])k=i});const t=TIERS[k],n=TIERS[k+1];return{name:t[1],color:t[2],min:t[0],next:n?n[0]:null,nextName:n?n[1]:null,idx:k}}
+function myRec(){if(online&&me)return{w:me.wins,l:me.losses,streak:me.streak,best:me.best_streak,rating:me.rating??1000};const r=rec();return{...r,rating:r.rating??1000}}
 function finishVs(){
   if(game.online)return finishOnline();
   const r=myRec(),lvl=courtIdx(r.streak),mine=game.picks,opp=rivalPicks(lvl);
@@ -515,14 +577,14 @@ function finishVs(){
   const won=Math.random()<1/(1+Math.pow(10,(b-a)/9));
   const W=sport==='nfl'?17+Math.floor(Math.random()*22):100+Math.floor(Math.random()*22),gap=sport==='nfl'?1+Math.floor(Math.random()*(10+Math.abs(a-b)*0.8)):1+Math.floor(Math.random()*(6+Math.abs(a-b)*0.9));
   const g2=Math.min(gap,W-3);
-  runSim({mine,opp,won,fin:won?[W,W-g2]:[W-g2,W],oppName:'CPU Rival',lvl,streak:r.streak,done:()=>endVs(won)});
+  runSim({mine,opp,won,fin:won?[W,W-g2]:[W-g2,W],oppName:'AI Rival',lvl,streak:r.streak,done:()=>endVs(won)});
 }
 function runSim({mine,opp,won,fin,oppName,lvl,streak,done,forfeit}){
   const a=mine.reduce((s,p)=>s+p.ovr,0)/5,b=opp.reduce((s,p)=>s+p.ovr,0)/5,gap=Math.abs(fin[0]-fin[1]);
   $('court').className='court c'+lvl+(sport==='nfl'?' fb':'');$('courtName').textContent=COURTS[lvl][1]+(streak?' · '+streak+'-game win streak':'');
   $('youOvr').textContent=a.toFixed(1);$('oppOvr').textContent=b.toFixed(1);$('oppTag').textContent=oppName.toUpperCase();$('oppLu').textContent=oppName+'\'s lineup';
   lineup($('luYou'),mine);lineup($('luOpp'),opp);
-  $('sYou').textContent=0;$('sOpp').textContent=0;$('pbp').innerHTML='';$('banner').classList.add('hide');$('recLine').textContent='';$('rematch').disabled=true;
+  $('sYou').textContent=0;$('sOpp').textContent=0;$('pbp').innerHTML='';$('banner').classList.add('hide');$('recLine').textContent='';$('rpLine').innerHTML='';$('rematch').disabled=true;
   $('vsTitle').textContent='1v1 vs '+oppName+' · '+COURTS[lvl][1];
   renderMissed(null);show('vsres','missed');
   if(forfeit){$('sYou').textContent=fin[0];$('sOpp').textContent=fin[1];$('qLabel').textContent='FORFEIT';$('pbp').textContent=won?oppName+' never finished. You win by forfeit.':'You didn\'t finish in time. Loss by forfeit.';setTimeout(done,600);return}
@@ -553,14 +615,17 @@ function runSim({mine,opp,won,fin,oppName,lvl,streak,done,forfeit}){
   setTimeout(run,250);
 }
 async function endVs(won){
-  const before=myRec().streak;
+  const b0=myRec(),before=b0.streak,rBefore=b0.rating;
   if(game.online){await refreshMe()}
   else if(online){try{const {data,error}=await sb.rpc('record_cpu',{p_won:won});if(error)throw error;me={...me,...data}}catch(e){netErr(e)}}
-  else{const r=rec();if(won){r.w++;r.streak++;r.best=Math.max(r.best,r.streak)}else{r.l++;r.streak=0}store.set('rec',r)}
+  else{const r=rec();const rt=r.rating??1000;if(won){r.w++;r.streak++;r.best=Math.max(r.best,r.streak);r.rating=rt+(rt<1300?10:rt<1600?6:rt<1900?3:1)}else{r.l++;r.streak=0;r.rating=Math.max(0,rt-8)}store.set('rec',r)}
   const r=myRec(),nl=courtIdx(r.streak),up=won&&COURTS.some(([m])=>m===r.streak)&&r.streak>before;
   $('banner').className='banner '+(won?'win':'loss');won?SFX.win():SFX.lose();$('banner').textContent=won?'YOU WIN':'YOU LOSE';
   $('recLine').textContent='Record '+r.w+'–'+r.l+' · Win streak '+r.streak+' · Best '+r.best+(up?(sport==='nfl'?' · 🏟️ New field unlocked: ':' · 🏟️ New court unlocked: ')+COURTS[nl][1]+'!':won?'':' · Back to the '+COURTS[0][1].toLowerCase()+'.');
-  $('rematch').disabled=false;homeRender();
+  const d=r.rating-rBefore,t0=tierOf(rBefore),t1=tierOf(r.rating);
+  $('rpLine').innerHTML=`<span class="rp ${d>=0?'up':'down'}">${d>=0?'+':''}${d} RP</span> <span class="tierpill" style="--tc:${t1.color}">${esc(t1.name)} · ${r.rating} RP</span>`+(t1.idx>t0.idx?' <b class="promo">⬆️ Promoted to '+esc(t1.name)+'!</b>':t1.idx<t0.idx?' <b class="demo">⬇️ Dropped to '+esc(t1.name)+'</b>':'');
+  if(t1.idx>t0.idx)setTimeout(()=>SFX.blip(),600);
+  $('rematch').disabled=false;homeRender();loadRank();
 }
 
 /* ---------- online 1v1 ---------- */
@@ -569,18 +634,18 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function getMatch(id){const {data,error}=await sb.from('matches').select('*').eq('id',id).single();if(error)throw error;return data}
 async function findMatch(){
   if(!online||!me)return start('vs');
-  const token={};mm=token;show('mmsec');$('mmMsg').textContent='Looking for an opponent…';$('mmCount').textContent='20';
+  const token={};mm=token;show('mmsec');$('mmMsg').textContent='Looking for an opponent…';$('mmCount').textContent='7';
   try{
     let {data:m,error}=await sb.rpc('find_match',{p_sport:sport});if(error)throw error;mmId=m.id;
     const t0=Date.now();
     while(mm===token&&m.status==='waiting'){
-      const left=Math.max(0,20-Math.floor((Date.now()-t0)/1000));$('mmCount').textContent=left;
+      const left=Math.max(0,7-Math.floor((Date.now()-t0)/1000));$('mmCount').textContent=left;
       if(left<=0){const r=await sb.rpc('cancel_match',{p_id:m.id});m=r.data||m;if(m.status!=='active')break}
-      else{await sleep(1500);if(mm!==token)return;m=await getMatch(m.id)}
+      else{await sleep(1000);if(mm!==token)return;m=await getMatch(m.id)}
     }
     if(mm!==token)return;
     if(m.status==='active')return beginOnline(m);
-    $('mmMsg').textContent='Nobody is online right now. You\'re playing the CPU rival.';await sleep(1400);if(mm===token)start('vs');
+    $('mmMsg').textContent='Nobody found. You\'re playing the AI rival.';$('mmCount').textContent='🤖';await sleep(1200);if(mm===token)start('vs');
   }catch(e){netErr(e);if(mm===token)start('vs')}
 }
 async function cancelFind(){mm=null;show('home');if(mmId&&sb){try{await sb.rpc('cancel_match',{p_id:mmId})}catch(e){}}mmId=null}
@@ -632,9 +697,9 @@ async function bootOnline(){
     uid=session.user.id;online=true;
     await refreshMe();
     if(!me)acOpen('new');
-    await loadMyDaily();
+    await loadMyDaily();loadRank();
   }catch(e){online=false;console.warn('Playing offline:',e);$('netNote').textContent='Playing offline: your scores stay on this device.';$('netNote').classList.remove('hide')}
-  homeRender();
+  booted=true;homeRender();if(!online)loadBoard();
 }
 /* account box: new player · log in · save password · manage */
 let acMode='new';
@@ -663,7 +728,7 @@ $('nameForm').addEventListener('submit',async e=>{e.preventDefault();const n=$('
     if(!/^[A-Za-z0-9_]{3,16}$/.test(n)){err.textContent='Use 3–16 letters, numbers or _ (no spaces).';return}
     err.textContent='Saving…';const {data,error}=await sb.rpc('set_username',{p_name:n});
     if(error){err.textContent=/taken/i.test(error.message)?'That username is taken. Try another, or log in if it\'s yours.':/not allowed/i.test(error.message)?'That username isn\'t allowed. Keep it clean and try another.':'Couldn\'t save: '+error.message;return}
-    const isNew=acMode==='new';await refreshMe();homeRender();
+    const isNew=acMode==='new';await refreshMe();homeRender();loadRank();
     if(isNew&&!(me&&me.has_password))return acOpen('pw');
     return acClose();
   }
@@ -688,19 +753,46 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('nameBox').class
 $('meName').addEventListener('click',()=>{if(online)acOpen(me?'manage':'new')});
 
 /* ---------- home ---------- */
+let worldRank=null,booted=false;
+async function loadRank(){if(!online||!me){loadBoard();return}try{const {data}=await sb.rpc('my_rank');worldRank=data||null;homeRender()}catch(e){}loadBoard()}
+let boardTab='rank';
+function lbRow(k,name,right,sub,extra){return `<div class="lbr${me&&name===me.username?' you':''}"><span>${k}.</span><b>${esc(name)}</b>${extra||'<em></em>'}${right}${sub?`<small>${sub}</small>`:''}</div>`}
+async function loadBoard(){
+  $('lbPanel').classList.toggle('hide',!online);if(!online)return;
+  document.querySelectorAll('.lbtabs button').forEach(b=>b.classList.toggle('on',b.dataset.b===boardTab));
+  const tab=boardTab,sp=sport;
+  if(!$('lbHome').innerHTML)$('lbHome').innerHTML='<div class="li">Loading…</div>';
+  try{
+    if(tab==='rank'){const {data,error}=await sb.rpc('top_ranked');if(error)throw error;if(boardTab!==tab)return;const L=data||[];
+      $('lbNote').textContent='Top 1v1 players by rank points (RP). Shared across basketball and football.';
+      $('lbHome').innerHTML=L.length?L.map((p,k)=>{const t=tierOf(p.rating);return lbRow(k+1,p.name,`<span>${p.rating} RP</span>`,p.w+'–'+p.l,`<em class="tierpill" style="--tc:${t.color}">${esc(t.name)}</em>`)}).join(''):'<div class="li">No ranked games yet. Be the first!</div>';
+      const r=myRec();$('lbMe').textContent=me?(worldRank&&(r.w+r.l)>0?'You: #'+worldRank+' · '+r.rating+' RP':'You: play a 1v1 to get on the board'):'';
+    }else{const {data,error}=await sb.rpc('daily_top',{p_day:today(),p_sport:sp});if(error)throw error;if(boardTab!==tab||sport!==sp)return;const D=data||{},L=D.top||[];
+      $('lbNote').textContent='Best average OVR in today\'s '+SP().name+' Daily'+(D.total?' · '+D.total+' played':'')+'. Scores only, no answers, so nothing gets spoiled.';
+      $('lbHome').innerHTML=L.length?L.map((p,k)=>lbRow(k+1,p.name,`<span class="avg">${(+p.avg).toFixed(1)}</span>`,'','<em></em>')).join(''):'<div class="li">Nobody has played today yet. Go first!</div>';
+      $('lbMe').textContent=D.mine?'You: #'+D.mine.rank+' of '+D.total+' · '+(+D.mine.avg).toFixed(1)+' avg OVR':(me?'You haven\'t played today\'s Daily yet.':'');
+    }
+  }catch(e){if(boardTab===tab){$('lbHome').innerHTML='<div class="li">Couldn\'t load the leaderboard.</div>';$('lbMe').textContent=''}}
+}
+document.querySelectorAll('.lbtabs button').forEach(b=>b.addEventListener('click',()=>{if(boardTab===b.dataset.b)return;boardTab=b.dataset.b;$('lbHome').innerHTML='';$('lbNote').textContent='';$('lbMe').textContent='';loadBoard()}));
 function homeRender(){
   if(!B)return;const r=myRec(),done=myDaily&&myDaily.date===today();if(done&&!myDaily.qs)myDaily.qs=dailyQs();
-  $('dailyBtn').disabled=false;$('dailyBtn').textContent=done?'See today\'s results':'Play today\'s 5';
+  $('dailyBtn').disabled=!booted;$('dailyBtn').textContent=!booted?'Loading…':done?'See today\'s results':((store.get(progKey(),{}).date===today()&&store.get(progKey(),{}).step>0)?'Finish today\'s 5':'Play today\'s 5');
   $('dailyNote').textContent=done?'You\'ve played today (avg '+myDaily.avg.toFixed(1)+' OVR). New questions at midnight ET.':'Same 5 questions for everyone. One try per day.';
   $('vsBtn').disabled=false;$('vsBtn').textContent='Find a match';
   $('meName').textContent=online?(me?'Playing as '+me.username+(me.has_password?' · account':' · save your account'):'Pick a username or log in'):'Offline';
-  $('vsNote').textContent=online?'Play a real person online. If nobody\'s around, you get the CPU rival. Unlimited.':'Draft against a computer rival, then watch the game. Unlimited.';
+  $('vsNote').textContent=online?'Play a real person online. If nobody\'s found in 7 seconds, you play the AI rival. Unlimited and ranked.':'Draft against the AI rival, then watch the game. Unlimited.';
+  const T=tierOf(r.rating),pct=T.next?Math.round(100*(r.rating-T.min)/(T.next-T.min)):100;
+  $('rankCard').style.setProperty('--tc',T.color);
+  const played=(r.w+r.l)>0;
+  $('rankCard').innerHTML=`<div class="rkb">${['🌱','🥉','🥈','🥇','💠','💎','⭐','🏆','👑'][T.idx]}</div><div class="rkt"><span class="rklab">Your 1v1 rank</span><b>${esc(T.name)}</b><div class="rkrp"><strong>${r.rating}</strong>RP</div>${online?`<span class="rkworld">${worldRank&&played?'#'+worldRank+' in the world':'Unranked: win a 1v1 to get on the board'}</span>`:''}</div>
+    <div class="rkfoot"><div class="rkbar"><i style="width:${pct}%"></i></div><small><span>${T.next?(T.next-r.rating)+' RP to '+esc(T.nextName):'Top tier reached 👑'}</span><span>${r.w}–${r.l} record</span></small></div>`;
   $('homeStats').innerHTML=`<span><b>${r.w}–${r.l}</b>1v1 record</span><span><b>${r.streak}</b>win streak</span><span><b>${r.best}</b>best streak</span><span><b>${esc(COURTS[courtIdx(r.streak)][1])}</b></span>`;
 }
 $('inp').addEventListener('input',()=>{if($('flash').textContent.startsWith('✏️'))$('flash').textContent=''});
 $('form').addEventListener('submit',e=>{e.preventDefault();if($('inp').value.trim())submit('lock')});
 $('lock').addEventListener('click',()=>{if($('inp').value.trim())submit('lock');else $('inp').focus()});
-$('dailyBtn').addEventListener('click',async()=>{if(online&&!me)return acOpen('new');if(myDaily&&myDaily.date===today()){if(!myDaily.qs)myDaily.qs=dailyQs();await loadToday();renderDaily()}else start('daily')});
+$('dailyBtn').addEventListener('click',playDaily);
 $('vsBtn').addEventListener('click',findMatch);$('toVs').addEventListener('click',findMatch);$('rematch').addEventListener('click',findMatch);$('mmCancel').addEventListener('click',cancelFind);
 $('invite').addEventListener('click',async()=>{const url=location.origin+location.pathname,text='Think you have ball knowledge? Play '+SP().name+' – name 5 '+SP().league+' players, deeper cuts score higher. Daily + 1v1:';
   try{if(navigator.share){await navigator.share({title:SP().name,text,url});return}await navigator.clipboard.writeText(text+' '+url);$('invCopied').textContent='Link copied! Paste it to your friends.'}
@@ -720,7 +812,7 @@ function paintSport(){const S=SP();document.documentElement.dataset.sport=sport;
 async function setSport(s){if(game&&game.i<5&&!$('game').classList.contains('hide'))return;if(s===sport&&B)return;if(mm)cancelFind();sport=s;store.set('sport',s);paintSport();show('home');
   B=null;$('dailyBtn').disabled=true;$('vsBtn').disabled=true;$('dailyBtn').textContent='Loading…';loadLocalDaily();
   try{B=await loadBank(s)}catch(e){$('dailyBtn').textContent='Couldn\'t load — refresh';return}
-  if(sport!==s)return;await loadMyDaily();if(myDaily&&!myDaily.qs)myDaily.qs=dailyQs();homeRender()}
+  if(sport!==s)return;await loadMyDaily();if(myDaily&&!myDaily.qs)myDaily.qs=dailyQs();homeRender();if(boardTab==='daily'){$('lbHome').innerHTML='';loadBoard()}}
 document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>setSport(b.dataset.s)));
 paintSport();
 loadBank(sport).then(d=>{B=d;if(myDaily&&!myDaily.qs)myDaily.qs=dailyQs();homeRender()}).catch(()=>{$('dailyBtn').textContent='Couldn\'t load — refresh'});
